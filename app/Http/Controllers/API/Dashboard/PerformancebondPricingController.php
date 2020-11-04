@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Http\Controllers\API\Dashboard;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\PerformancebondPricing;
+
+class PerformancebondPricingController extends Controller
+{
+    public function index()
+    {
+        return PerformancebondPricing::get();
+    }
+    
+    public function store(Request $request)
+    {
+        $request->validate([
+            'user_group_id' => 'required',
+			'lower_bound' => 'required',
+			'upper_bound' => 'required',
+			'cost' => 'required',
+			'charge_type' => 'required',
+			'discount' => 'required'
+        ]);
+
+        $data = $request->all();
+
+		return PerformancebondPricing::create($data);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'user_group_id' => 'required',
+			'lower_bound' => 'required',
+			'upper_bound' => 'required',
+			'cost' => 'required',
+			'charge_type' => 'required',
+			'discount' => 'required'
+        ]);
+
+        $data = $request->all();
+
+        $pricing = PerformancebondPricing::findOrFail($id);
+        $pricing->update($data);
+
+		return 1;
+    }
+}

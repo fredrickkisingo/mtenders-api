@@ -1,0 +1,115 @@
+<?php
+
+namespace App\Http\Controllers\API\Dashboard;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\Company;
+use File;
+
+class CompaniesController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        return Company::get()->map(function($company) {
+            return $company->parse();
+        });
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|max:191',
+            'email' => 'required|email|max:191',
+            'phone_number' => 'required',
+            'postal_address' => 'required',
+            'physical_address' => 'required',
+            'crp' => 'required|unique:companies',
+            'company_resolution' => 'required',
+        ]);
+
+        $data = $request->all();
+
+        $company = Company::create($data);
+
+        $path = 'uploads/companies/attachments/';
+        $filename = uniqid();
+
+        File::put(public_path($path . $filename), $request->company_resolution);
+
+        $company->attachments()->create([
+            'name' => 'company_resolution',
+            'path' => $path . $filename,
+        ]);
+
+        return $company;
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        $company = Company::where('unique_id', $id)->firstOrFail();
+        
+        return $company->fullInfo();
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        //
+    }
+}

@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Quote extends Model
+{
+    protected $fillable = [
+        'email', 'tenure', 'amount', 'charge', 'counterparty_id', 'type'
+    ];
+
+    protected $dates = [
+        'created_at'
+    ];
+
+    public function counterparty()
+    {
+        return $this->belongsTo(Counterparty::class);
+    }
+
+    public function parse()
+    {
+        return [
+            'id' => $this->id,
+            'email' => $this->email,
+            'tenure' => $this->tenure,
+            'amount' => $this->amount,
+            'charge' => $this->charge,
+            'counterparty' => $this->counterparty->name,
+            'type' => $this->type,
+            'created_at' => $this->created_at->format('Y m d'),
+        ];
+    }
+}

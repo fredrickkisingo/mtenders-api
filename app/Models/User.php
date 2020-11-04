@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use App\Traits\GeneratesUniqueId;
+use Laravel\Passport\HasApiTokens;
+
+class User extends Authenticatable
+{
+    use Notifiable, GeneratesUniqueId, HasApiTokens;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array
+     */
+    protected $fillable = [
+        'name', 'email', 'password', 'phone_number', 'id_number', 'unique_id', 'phone_number_verified_at', 'active', 'role_id'
+    ];
+
+    /**
+     * The attributes that should be hidden for arrays.
+     *
+     * @var array
+     */
+    protected $hidden = [
+        'password', 'remember_token',
+    ];
+
+    /**
+     * The attributes that should be cast to native types.
+     *
+     * @var array
+     */
+    protected $casts = [
+        'phone_number_verified_at' => 'datetime',
+    ];
+
+    public function role()
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    public function uniqueIdColumn()
+    {
+        return 'unique_id';
+    }
+
+    public function getInfo()
+    {
+        return [
+            'name' => $this->name,
+            'email' => $this->email,
+            'phone_number' => $this->phone_number,
+            'id_number' => $this->id_number,
+            'otp_verified' => is_null($this->phone_number_verified_at) ? false : true,
+        ];
+    }
+
+    public function codes()
+    {
+        return $this->hasMany(VerificationCode::class);
+    }
+}
