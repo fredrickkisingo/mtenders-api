@@ -54,9 +54,9 @@ class CounterpartiesController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
+    public function show(Counterparty $counterparty)
     {
-        //
+        return $counterparty;
     }
 
     /**
@@ -77,9 +77,18 @@ class CounterpartiesController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, Counterparty $counterparty)
     {
-        //
+        $request->validate([
+            'name' => 'required',
+            'physical_address' => 'required', 
+            'postal_address' => 'required', 
+            'category' => 'required'
+        ]);
+
+        $counterparty->update($request->all());
+
+        return 1;
     }
 
     /**

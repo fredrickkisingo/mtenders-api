@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Company;
 use File;
+use Response;
 
 class CompaniesController extends Controller
 {
@@ -29,6 +30,17 @@ class CompaniesController extends Controller
     public function create()
     {
         //
+    }
+
+    public function resolution()
+    {
+        $file = public_path(). "/companies/resolution.pdf";
+
+        $headers = array(
+            'Content-Type: application/pdf',
+        );
+
+        return Response::download($file, 'company-resolution.pdf', $headers);
     }
 
     /**

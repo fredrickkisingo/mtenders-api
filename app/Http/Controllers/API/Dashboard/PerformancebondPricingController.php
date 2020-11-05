@@ -47,4 +47,11 @@ class PerformancebondPricingController extends Controller
 
 		return 1;
     }
+
+    public function destroy(PerformancebondPricing $performancebond_pricing)
+    {
+        $performancebond_pricing->delete();
+
+        return 1;
+    }
 }

@@ -10,12 +10,14 @@ Route::group(['prefix' => 'v1', 'namespace' => 'API'], function() {
     Route::get('quote/create', 'QuotesController@create');
     Route::post('quote', 'QuotesController@store');
 
+    Route::get('dashboard/companies/resolution', 'Dashboard\CompaniesController@resolution');
+
     Route::group(['middleware' => 'auth:api', 'prefix' => 'dashboard', 'namespace' => 'Dashboard'], function() {
         Route::get('home', 'HomeController@stats');
 
         Route::post('profile', 'ProfileController@update');
 
-        Route::resource('counterparties', 'CounterpartiesController')->only(['index', 'store', 'destroy']);
+        Route::resource('counterparties', 'CounterpartiesController');
 
         Route::resource('bidbond-pricing', 'BidbondPricingController');
 
