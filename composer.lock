@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "404444ca827b408e64f2bd5a761a681f",
+    "content-hash": "54383c7c156833bf3920094513e2aa85",
     "packages": [
         {
             "name": "asm89/stack-cors",
@@ -934,6 +934,50 @@
                 "url"
             ],
             "time": "2019-07-01T23:21:34+00:00"
+        },
+        {
+            "name": "knox/mpesa-rest",
+            "version": "v1.4.5",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/knox2/mpesa-rest.git",
+                "reference": "99eef49e23122abf0bb15abb8d20fb245a9e8ec1"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/knox2/mpesa-rest/zipball/99eef49e23122abf0bb15abb8d20fb245a9e8ec1",
+                "reference": "99eef49e23122abf0bb15abb8d20fb245a9e8ec1",
+                "shasum": ""
+            },
+            "require": {
+                "guzzlehttp/guzzle": "^6.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Knox\\MPESA\\MpesaServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Knox\\MPESA\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "authors": [
+                {
+                    "name": "Timothy Radier",
+                    "email": "timothyradier@gmail.com"
+                }
+            ],
+            "description": "Laravel Package implementation of the MPESA REST API",
+            "support": {
+                "issues": "https://github.com/knox2/mpesa-rest/issues",
+                "source": "https://github.com/knox2/mpesa-rest/tree/master"
+            },
+            "time": "2020-08-02T12:52:44+00:00"
         },
         {
             "name": "laminas/laminas-diactoros",
@@ -7106,5 +7150,6 @@
     "platform": {
         "php": "^7.2.5"
     },
-    "platform-dev": []
+    "platform-dev": [],
+    "plugin-api-version": "2.0.0"
 }

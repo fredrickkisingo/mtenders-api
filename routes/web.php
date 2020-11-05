@@ -16,3 +16,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::post('/mobile/c2b/confirmation/callback', 'MPESAController@c2bConfirmation');
+
+Route::post('/mobile/trx-status/confirmation/callback', 'MPESAController@trxStatusConfirmation');
