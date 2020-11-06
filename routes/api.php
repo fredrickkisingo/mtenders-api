@@ -4,6 +4,9 @@ Route::group(['prefix' => 'v1', 'namespace' => 'API'], function() {
     Route::post('register', 'AuthController@register')->middleware('guest');
     Route::post('login', 'AuthController@login')->middleware('guest');
     Route::post('logout', 'AuthController@logout')->middleware('auth:api');
+    Route::post('reset-password', 'AuthController@reset')->middleware('guest');
+    Route::post('verify-account', 'AuthController@verify')->middleware('guest');
+    Route::post('recover-account', 'AuthController@recover')->middleware('guest');
 
     Route::get('init', 'InitController@init');
 
@@ -26,6 +29,8 @@ Route::group(['prefix' => 'v1', 'namespace' => 'API'], function() {
         Route::resource('performancebond-pricing', 'PerformancebondPricingController');
 
         Route::resource('roles', 'RolesController');
+
+        Route::resource('users', 'UsersController');
 
         Route::resource('companies', 'CompaniesController');
         Route::resource('company-directors', 'CompanyDirectorsController');
