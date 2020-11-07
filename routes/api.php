@@ -34,11 +34,17 @@ Route::group(['prefix' => 'v1', 'namespace' => 'API'], function() {
 
         Route::resource('companies', 'CompaniesController');
         Route::resource('company-directors', 'CompanyDirectorsController');
+        Route::resource('company-attachments', 'CompanyAttachmentsController');
 
         Route::resource('quotes', 'QuotesController');
 
+        Route::post('bidbonds/get-payment', 'BidbondsController@getPaymentInfo');
+        Route::post('bidbonds/confirm-payment', 'BidbondsController@confirmPayment');
         Route::post('bidbonds/getpricing', 'BidbondsController@getPricing');
         Route::post('bidbonds/templates', 'BidbondsController@templates');
+        Route::get('bidbonds/{id}/view', 'BidbondsController@view');
+        Route::get('bidbonds/{id}/document', 'BidbondsController@getDocument');
+        Route::post('bidbonds/{id}/document', 'BidbondsController@uploadDocument');
         Route::resource('bidbonds', 'BidbondsController');
 
         Route::post('performancebonds/getpricing', 'PerformancebondsController@getPricing');

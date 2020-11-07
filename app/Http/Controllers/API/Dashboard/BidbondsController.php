@@ -11,6 +11,8 @@ use App\Models\BidbondPricing;
 use App\Models\Setting;
 use App\Models\Bidbond;
 use App\Models\BondTemplate;
+use Illuminate\Support\Str;
+use File;
 
 class BidbondsController extends Controller
 {
@@ -92,10 +94,22 @@ class BidbondsController extends Controller
             'created_by' => auth()->guard('api')->id(),
             'excise_duty' => $excise_charge,
             'indemnity_cost' => $indemnity_cost,
-            'total' => $total_charge
+            'total' => $total_charge,
+            'unique_id' => $this->generateUniqueId()
         ]);
 
         return $bid_bond;
+    }
+
+    public function generateUniqueId()
+    {
+        $id = Str::random(5);
+
+        if(Bidbond::where('unique_id', $id)->exists()) {
+            return $this->generateUniqueId();
+        }
+
+        return strtoupper($id);
     }
 
     public static function calculateBidBondCharge($amount, $group_id)
@@ -145,8 +159,26 @@ class BidbondsController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show(Bidbond $bidbond)
+    public function show($unique_id)
     {
+        $bidbond = Bidbond::where('unique_id', $unique_id)->firstOrFail();
+
+        return [
+            'number' => $bidbond->unique_id,
+            'paid' => $bidbond->paid,
+            'status' => $bidbond->status,
+            'document' => asset($bidbond->document)
+        ];
+    }
+
+    public function view($unique_id)
+    {
+        $bidbond = Bidbond::where('unique_id', $unique_id)->firstOrFail();
+
+        if(! $bidbond->paid) {
+            return 0;
+        }
+
         return view('bond_templates.' . $bidbond->template->unique_id)->with([
             'todays_date'=> now()->format('jS, F Y'),
             'counter_party_name' => $bidbond->tender->counterparty->name,
@@ -173,6 +205,58 @@ class BidbondsController extends Controller
     public function edit($id)
     {
         //
+    }
+
+    public function uploadDocument(Request $request, $unique_id)
+    {
+        $request->validate([
+            'bidbond' => 'required'
+        ]);
+
+        $bidbond = Bidbond::where('unique_id', $unique_id)->firstOrFail();
+
+        $document = $request->bidbond;
+        $path = 'uploads/bidbonds/';
+        $file_name = $bidbond->unique_id . '.' . $document->getClientOriginalExtension();
+
+        File::put(public_path($path . $file_name), $document);
+
+        $bidbond->update([
+            'status' => 'confirmed',
+            'document' => $path . $file_name
+        ]);
+
+        return 1;
+    }
+
+    public function getPaymentInfo(Request $request)
+    {
+        $request->validate([
+            'secret' => 'required|exists:bidbonds,unique_id'
+        ]);
+
+        $bidbond = Bidbond::where('unique_id', $request->secret)->first();
+
+        return [
+            'paid' => $bidbond->paid,
+            'charge' => [
+                'total' => $bidbond->total
+            ]
+        ];
+    }
+
+    public function confirmPayment(Request $request)
+    {
+        $bidbond = Bidbond::where('unique_id', $request->account)->first();
+
+        // TODO: check if payment received
+
+        $bidbond->update([
+            'paid' => 1,
+            'status' => 'processing'
+        ]);
+
+        return 1;
     }
 
     /**

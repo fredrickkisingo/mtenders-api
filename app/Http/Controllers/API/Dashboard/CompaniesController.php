@@ -66,7 +66,8 @@ class CompaniesController extends Controller
         $company = Company::create($data);
 
         $path = 'uploads/companies/attachments/';
-        $filename = uniqid();
+        $file = $request->company_resolution;
+        $filename = uniqid() . '.' . $file->getClientOriginalExtension();
 
         File::put(public_path($path . $filename), $request->company_resolution);
 
@@ -109,9 +110,20 @@ class CompaniesController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, Company $company)
     {
-        //
+        $request->validate([
+            'name' => 'required|max:191',
+            'email' => 'required|email|max:191',
+            'phone_number' => 'required',
+            'postal_address' => 'required',
+            'physical_address' => 'required',
+            'crp' => 'required'
+        ]);
+
+        $company->update($request->all());
+
+        return 1;
     }
 
     /**
