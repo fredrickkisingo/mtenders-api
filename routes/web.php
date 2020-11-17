@@ -20,3 +20,7 @@ Route::get('/', function () {
 Route::post('/mobile/c2b/confirmation/callback', 'MPESAController@c2bConfirmation');
 
 Route::post('/mobile/trx-status/confirmation/callback', 'MPESAController@trxStatusConfirmation');
+
+Route::post('register-urls', 'MPESAController@registerURL');
+
+

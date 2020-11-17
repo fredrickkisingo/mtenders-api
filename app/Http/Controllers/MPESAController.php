@@ -2,25 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use App\Accounting;
-use App\Invoice;
-use App\InvoiceItem;
-use App\MainAccounting;
+
 use Illuminate\Http\Request;
 use Log;
 use Knox\MPESA\Facades\MPESA;
-use Illuminate\Support\Str;
 use Carbon\Carbon;
 use App\Payment;
-use App\Statement;
-use App\User;
-use DB;
+
 
 class MPESAController extends Controller
 {
 
     public function registerURL(){
-        dd(MPESA::registerC2bUrl());
+        $mpesa = MPESA::registerC2bUrl();
+         dd($mpesa);
     }
     
 
