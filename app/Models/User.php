@@ -52,12 +52,23 @@ class User extends Authenticatable
     public function getInfo()
     {
         return [
+            'id' => $this->id,
+            'active' => $this->active,
             'name' => $this->name,
             'email' => $this->email,
             'phone_number' => $this->phone_number,
             'id_number' => $this->id_number,
             'otp_verified' => is_null($this->phone_number_verified_at) ? false : true,
         ];
+    }
+
+    public function parse()
+    {
+        $data = $this->getInfo();
+        $data['role'] = $this->role->parse();
+        $data['created_at'] = $this->created_at->format('Y-m-d');
+
+        return $data;
     }
 
     public function codes()

@@ -41,7 +41,7 @@
 <body>
   <div class="header">
     <div class="text-center mb-5">
-      <img src="{{env('GATEWAY_URL')}}/logo.png" alt="logo" class="logo" height="100px">
+      {{-- <img src="{{env('GATEWAY_URL')}}/logo.png" alt="logo" class="logo" height="100px"> --}}
     </div>
     
     <h3 class="text-center">BID SECURITY</h3>

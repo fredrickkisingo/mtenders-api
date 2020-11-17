@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Company;
 use File;
+use Response;
 
 class CompaniesController extends Controller
 {
@@ -31,6 +32,17 @@ class CompaniesController extends Controller
         //
     }
 
+    public function resolution()
+    {
+        $file = public_path(). "/companies/resolution.pdf";
+
+        $headers = array(
+            'Content-Type: application/pdf',
+        );
+
+        return Response::download($file, 'company-resolution.pdf', $headers);
+    }
+
     /**
      * Store a newly created resource in storage.
      *
@@ -54,7 +66,8 @@ class CompaniesController extends Controller
         $company = Company::create($data);
 
         $path = 'uploads/companies/attachments/';
-        $filename = uniqid();
+        $file = $request->company_resolution;
+        $filename = uniqid() . '.' . $file->getClientOriginalExtension();
 
         File::put(public_path($path . $filename), $request->company_resolution);
 
@@ -97,9 +110,20 @@ class CompaniesController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, Company $company)
     {
-        //
+        $request->validate([
+            'name' => 'required|max:191',
+            'email' => 'required|email|max:191',
+            'phone_number' => 'required',
+            'postal_address' => 'required',
+            'physical_address' => 'required',
+            'crp' => 'required'
+        ]);
+
+        $company->update($request->all());
+
+        return 1;
     }
 
     /**

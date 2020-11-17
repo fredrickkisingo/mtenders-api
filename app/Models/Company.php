@@ -64,6 +64,12 @@ class Company extends Model
 
     public function getAttachments()
     {
-        return $this->attachments;
+        return $this->attachments->map(function($file) {
+            return [
+                'id' => $file->id,
+                'name' => $file->name,
+                'path' => asset($file->path),
+            ];
+        });
     }
 }

@@ -3,14 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Traits\GeneratesUniqueId;
 
 class Bidbond extends Model
 {
-    use GeneratesUniqueId;
-
     protected $fillable = [
-        'tender_id', 'charge', 'indemnity_cost', 'excise_duty', 'total', 'template_id', 'created_by'
+        'tender_id', 'charge', 'indemnity_cost', 'excise_duty', 'total', 'template_id', 'created_by', 'unique_id', 'paid', 'status', 'document'
     ];
 
     public function uniqueIdColumn()

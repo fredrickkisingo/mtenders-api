@@ -4,18 +4,23 @@ Route::group(['prefix' => 'v1', 'namespace' => 'API'], function() {
     Route::post('register', 'AuthController@register')->middleware('guest');
     Route::post('login', 'AuthController@login')->middleware('guest');
     Route::post('logout', 'AuthController@logout')->middleware('auth:api');
+    Route::post('reset-password', 'AuthController@reset')->middleware('guest');
+    Route::post('verify-account', 'AuthController@verify')->middleware('guest');
+    Route::post('recover-account', 'AuthController@recover')->middleware('guest');
 
     Route::get('init', 'InitController@init');
 
     Route::get('quote/create', 'QuotesController@create');
     Route::post('quote', 'QuotesController@store');
 
+    Route::get('dashboard/companies/resolution', 'Dashboard\CompaniesController@resolution');
+
     Route::group(['middleware' => 'auth:api', 'prefix' => 'dashboard', 'namespace' => 'Dashboard'], function() {
         Route::get('home', 'HomeController@stats');
 
         Route::post('profile', 'ProfileController@update');
 
-        Route::resource('counterparties', 'CounterpartiesController')->only(['index', 'store', 'destroy']);
+        Route::resource('counterparties', 'CounterpartiesController');
 
         Route::resource('bidbond-pricing', 'BidbondPricingController');
 
@@ -25,13 +30,21 @@ Route::group(['prefix' => 'v1', 'namespace' => 'API'], function() {
 
         Route::resource('roles', 'RolesController');
 
+        Route::resource('users', 'UsersController');
+
         Route::resource('companies', 'CompaniesController');
         Route::resource('company-directors', 'CompanyDirectorsController');
+        Route::resource('company-attachments', 'CompanyAttachmentsController');
 
         Route::resource('quotes', 'QuotesController');
 
+        Route::post('bidbonds/get-payment', 'BidbondsController@getPaymentInfo');
+        Route::post('bidbonds/confirm-payment', 'BidbondsController@confirmPayment');
         Route::post('bidbonds/getpricing', 'BidbondsController@getPricing');
         Route::post('bidbonds/templates', 'BidbondsController@templates');
+        Route::get('bidbonds/{id}/view', 'BidbondsController@view');
+        Route::get('bidbonds/{id}/document', 'BidbondsController@getDocument');
+        Route::post('bidbonds/{id}/document', 'BidbondsController@uploadDocument');
         Route::resource('bidbonds', 'BidbondsController');
 
         Route::post('performancebonds/getpricing', 'PerformancebondsController@getPricing');

@@ -23,6 +23,9 @@ class CreateBidbondsTable extends Migration
             $table->string('template_id');
             $table->string('unique_id');
             $table->string('created_by');
+            $table->boolean('paid')->default(0);
+            $table->string('status')->default('pending');
+            $table->string('document')->nullable()->default(null);
             $table->softDeletes();
             $table->timestamps();
         });
