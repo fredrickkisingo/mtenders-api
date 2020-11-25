@@ -15,7 +15,6 @@ class MPESAController extends Controller
 
     public function registerURL(){
         $mpesa = MPESA::registerC2bUrl();
-         dd($mpesa);
     }
     
 
