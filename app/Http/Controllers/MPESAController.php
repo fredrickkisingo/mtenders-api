@@ -21,6 +21,8 @@ class MPESAController extends Controller
     public function c2bConfirmation(Request $request)
     {
 
+        dd('here');
+
         $response = json_decode($request->getContent(), true);
 
         Log::info('C2B Confirmation: ' . request()->ip());
