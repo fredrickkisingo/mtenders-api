@@ -15,13 +15,13 @@ class MPESAController extends Controller
 
     public function registerURL(){
         $mpesa = MPESA::registerC2bUrl();
+
+        dd($mpesa);
     }
     
 
     public function c2bConfirmation(Request $request)
     {
-
-        dd('here');
 
         $response = json_decode($request->getContent(), true);
 
@@ -41,7 +41,7 @@ class MPESAController extends Controller
 
         $message = ["ResultCode" => 0, "ResultDesc" => "Success"];
 
-       Log::info($message);
+        Log::info($message);
     }
 
 
