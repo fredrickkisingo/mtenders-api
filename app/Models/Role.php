@@ -11,8 +11,17 @@ class Role extends Model
     ];
 
     const PERMISSIONS = [
-        'users.index', 'users.store', 'users.update', 'users.destroy',
-        'roles.index', 'roles.store', 'roles.update', 'roles.destroy'
+        'users.view', 'users.store', 'users.update', 'users.destroy',
+        'roles.view', 'roles.store', 'roles.update', 'roles.destroy',
+        'bidbonds.view', 'bidbonds.store', 'bidbonds.update', 'bidbonds.destroy', 'bidbonds.upload',
+        'performancebonds.view', 'performancebonds.store', 'performancebonds.update', 'performancebonds.destroy', 'performancebonds.upload',
+        'counterparties.view', 'counterparties.store', 'counterparties.update', 'counterparties.destroy',
+        'bidbond_pricing.view', 'bidbond_pricing.store', 'bidbond_pricing.update', 'bidbond_pricing.destroy',
+        'performancebond_pricing.view', 'performancebond_pricing.store', 'performancebond_pricing.update', 'performancebond_pricing.destroy',
+        'companies.view', 'companies.store', 'companies.update', 'companies.destroy',
+        'bond_templates.view', 'bond_templates.store', 'bond_templates.update', 'bond_templates.destroy',
+        'quotes.view', 'quotes.store', 'quotes.update', 'quotes.destroy',
+        'settings.view', 'settings.update'
     ];
 
     public function parse()
@@ -30,7 +39,7 @@ class Role extends Model
         $permissions = collect(json_decode($this->permissions));
 
         if($permissions->contains('*')) {
-            return self::PERMISSIONS;
+            return collect(self::PERMISSIONS);
         }
 
         return $permissions;

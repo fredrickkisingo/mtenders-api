@@ -15,14 +15,11 @@ class MPESAController extends Controller
 
     public function registerURL(){
         $mpesa = MPESA::registerC2bUrl();
-
-        dd($mpesa);
     }
     
 
     public function c2bConfirmation(Request $request)
     {
-
         $response = json_decode($request->getContent(), true);
 
         Log::info('C2B Confirmation: ' . request()->ip());
@@ -44,28 +41,24 @@ class MPESAController extends Controller
         Log::info($message);
     }
 
-
-
-
     public function trxStatusConfirmation(Request $request)
     {
-
         $message = ["ResultCode" => 0, "ResultDesc" => "Nice Status"];
 
         Log::info($message);
     }
     
-    private function updatePayment($response){
+    private function updatePayment($response)
+    {
+        $mpesa_transaction_id = $response['TransID'];
+        $date_time = Carbon::parse($response['TransTime']);
+        $amount = $response['TransAmount'];
+        $account = strtoupper(preg_replace('/\s+/', '', $response['BillRefNumber']));
+        $merchant_transaction_id = $response['ThirdPartyTransID'];
+        $phone = $response['MSISDN'];
+        $payer = preg_replace('!\s+!', ' ', ucwords(strtolower($response['FirstName'] . ' ' . $response['MiddleName'] . ' ' . $response['LastName'])));
 
-    $mpesa_transaction_id = $response['TransID'];
-    $date_time = Carbon::parse($response['TransTime']);
-    $amount = $response['TransAmount'];
-    $account = strtoupper(preg_replace('/\s+/', '', $response['BillRefNumber']));
-    $merchant_transaction_id = $response['ThirdPartyTransID'];
-    $phone = $response['MSISDN'];
-    $payer = preg_replace('!\s+!', ' ', ucwords(strtolower($response['FirstName'] . ' ' . $response['MiddleName'] . ' ' . $response['LastName'])));
-
-    $exists = Payment::where('transaction_id', $mpesa_transaction_id)->count();
+        $exists = Payment::where('transaction_id', $mpesa_transaction_id)->count();
 
         if ($exists == 0) {
             $payment = Payment::create([
@@ -76,12 +69,6 @@ class MPESAController extends Controller
                 'phone' => $phone,
                 'payer' => $payer,
             ]);
-
-
         }
-
-
     }
-
-
 }

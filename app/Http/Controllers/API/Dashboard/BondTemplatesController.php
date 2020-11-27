@@ -17,6 +17,8 @@ class BondTemplatesController extends Controller
      */
     public function index(Request $request)
     {
+        $this->authorize('viewAny', BondTemplate::class);
+
         if($request->type) {
             return BondTemplate::where('type', $request->type)->get(['id', 'name', 'type']);
         }
@@ -31,6 +33,8 @@ class BondTemplatesController extends Controller
      */
     public function create()
     {
+        $this->authorize('create', BondTemplate::class);
+
         return BondTemplate::PARAMS;
     }
 
@@ -42,6 +46,8 @@ class BondTemplatesController extends Controller
      */
     public function store(Request $request)
     {
+        $this->authorize('create', BondTemplate::class);
+
         $request->validate([
 			'name' => 'required',
             'content' => 'required',
@@ -76,9 +82,11 @@ class BondTemplatesController extends Controller
      */
     public function show(BondTemplate $bond_template)
     {
+        $this->authorize('view', $bond_template);
+
         $data = array_flip(self::create());
 
-		return view('bond_templates/' . $bond_template->unique_id)->with($data);
+		return view($bond_template->type . '_templates/' . $bond_template->unique_id)->with($data);
     }
 
     /**
@@ -89,6 +97,8 @@ class BondTemplatesController extends Controller
      */
     public function edit(BondTemplate $bond_template)
     {
+        $this->authorize('update', BondTemplate::class);
+
         return $bond_template;
     }
 

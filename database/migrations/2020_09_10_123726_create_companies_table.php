@@ -23,6 +23,7 @@ class CreateCompaniesTable extends Migration
             $table->string('postal_address');
             $table->string('status')->default('pending');
             $table->string('unique_id')->nullable();
+            $table->bigInteger('user_id');
             $table->boolean('paid')->default(0);
             $table->timestamps();
         });

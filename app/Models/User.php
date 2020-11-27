@@ -18,7 +18,7 @@ class User extends Authenticatable
      * @var array
      */
     protected $fillable = [
-        'name', 'email', 'password', 'phone_number', 'id_number', 'unique_id', 'phone_number_verified_at', 'active', 'role_id'
+        'name', 'email', 'password', 'phone_number', 'id_number', 'unique_id', 'phone_number_verified_at', 'active', 'role_id', 'is_admin'
     ];
 
     /**
@@ -59,13 +59,14 @@ class User extends Authenticatable
             'phone_number' => $this->phone_number,
             'id_number' => $this->id_number,
             'otp_verified' => is_null($this->phone_number_verified_at) ? false : true,
+            'is_admin' => $this->is_admin
         ];
     }
 
     public function parse()
     {
         $data = $this->getInfo();
-        $data['role'] = $this->role->parse();
+        $data['role'] = $this->role_id != 0 ? $this->role->parse() : Role::find(2)->parse();
         $data['created_at'] = $this->created_at->format('Y-m-d');
 
         return $data;
@@ -74,5 +75,10 @@ class User extends Authenticatable
     public function codes()
     {
         return $this->hasMany(VerificationCode::class);
+    }
+
+    public function permissions()
+    {
+        return $this->role_id != 0 ? $this->role->parse()['permissions'] : Role::find(2)->parse()['permissions'];
     }
 }

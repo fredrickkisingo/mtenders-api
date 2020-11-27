@@ -47,8 +47,18 @@ Route::group(['prefix' => 'v1', 'namespace' => 'API'], function() {
         Route::post('bidbonds/{id}/document', 'BidbondsController@uploadDocument');
         Route::resource('bidbonds', 'BidbondsController');
 
+        Route::post('performancebonds/get-payment', 'PerformancebondsController@getPaymentInfo');
+        Route::post('performancebonds/confirm-payment', 'PerformancebondsController@confirmPayment');
         Route::post('performancebonds/getpricing', 'PerformancebondsController@getPricing');
         Route::post('performancebonds/templates', 'PerformancebondsController@templates');
+        Route::get('performancebonds/{id}/view', 'PerformancebondsController@view');
+        Route::get('performancebonds/{id}/document', 'PerformancebondsController@getDocument');
+        Route::post('performancebonds/{id}/document', 'PerformancebondsController@uploadDocument');
         Route::resource('performancebonds', 'PerformancebondsController');
+
+        Route::get('settings', 'SettingsController@show');
+        Route::post('settings', 'SettingsController@update');
+
+        Route::post('update-password', 'ProfileController@updatePassword');
     });
 });

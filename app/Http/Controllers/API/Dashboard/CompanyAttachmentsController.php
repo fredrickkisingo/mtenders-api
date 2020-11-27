@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API\Dashboard;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\CompanyAttachment;
+use App\Models\Company;
 use File;
 
 class CompanyAttachmentsController extends Controller
@@ -41,6 +42,9 @@ class CompanyAttachmentsController extends Controller
             'company_id' => 'required',
             'attachment' => 'required'
         ]);
+        
+        $company = Company::findOrFail($request->company_id);
+        $this->authorize('update', $company);
 
         $path = 'uploads/companies/attachments/';
         $file = $request->attachment;
@@ -99,6 +103,9 @@ class CompanyAttachmentsController extends Controller
      */
     public function destroy(CompanyAttachment $company_attachment)
     {
+        $company = Company::findOrFail($company_attachment->company_id);
+        $this->authorize('update', $company);
+
         $company_attachment->delete();
 
         return 1;

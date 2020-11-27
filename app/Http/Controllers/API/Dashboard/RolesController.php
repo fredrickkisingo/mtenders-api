@@ -15,6 +15,8 @@ class RolesController extends Controller
      */
     public function index()
     {
+        $this->authorize('viewAny', Role::class);
+
         return [
             'roles' => Role::get(['id', 'name'])
         ];
@@ -27,6 +29,8 @@ class RolesController extends Controller
      */
     public function create()
     {
+        $this->authorize('create', Role::class);
+
         $permissions = Role::format(Role::PERMISSIONS);
 
         return [
@@ -42,6 +46,8 @@ class RolesController extends Controller
      */
     public function store(Request $request)
     {
+        $this->authorize('create', Role::class);
+
         $request->validate([
             'name' => 'required',
             'description' => 'required',
@@ -67,6 +73,8 @@ class RolesController extends Controller
      */
     public function show(Role $role)
     {
+        $this->authorize('view', $role);
+
         $the_role = $role->parse();
         $the_role['permissions'] = Role::format($role->getPermissions());
 
@@ -83,6 +91,8 @@ class RolesController extends Controller
      */
     public function edit(Role $role)
     {
+        $this->authorize('update', $role);
+
         $permissions = Role::format(Role::PERMISSIONS);
 
         return [
@@ -100,6 +110,8 @@ class RolesController extends Controller
      */
     public function update(Request $request, Role $role)
     {
+        $this->authorize('update', $role);
+
         $request->validate([
             'name' => 'required',
             'description' => 'required',
@@ -123,8 +135,8 @@ class RolesController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function destroy(Role $role)
     {
-        //
+        $this->authorize('delete', $role);
     }
 }

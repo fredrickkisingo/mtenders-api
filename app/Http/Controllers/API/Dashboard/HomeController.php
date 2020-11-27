@@ -13,6 +13,50 @@ class HomeController extends Controller
 {
     public function stats()
     {
+        if(auth()->user()->is_admin) {
+            return $this->adminStats();
+        }
+
+        return $this->guestStats();
+    }
+
+    public function guestStats()
+    {
+        return [
+            'stats' => [
+                'bidbonds' => Bidbond::where('created_by', auth()->id())->count(),
+                'performancebonds' => Performancebond::where('created_by', auth()->id())->count(),
+                'companies' => Company::where('user_id', auth()->id())->count(),
+            ],
+            'bidbonds' => $this->userBidbonds(),
+            'performancebonds' => $this->userPerformancebonds()
+        ];
+    }
+
+    public function userBidbonds()
+    {
+        return Bidbond::filter()->select('bidbonds.id as bidbond_id', 'bidbonds.unique_id as bidbond_secret', 'bidbonds.status as bidbond_status', 'tenders.addressee as tender_addressee', 'tenders.effective_date as tender_effective_date', 'tenders.period as tender_period', 'tenders.number as tender_number', 'tenders.amount as tender_amount', 'tenders.purpose as tender_purpose', 'counterparties.name as counterparty_name', 'companies.name as company_name', 'counterparties.postal_address as counter_party_postal_address', 'tenders.company_id as company_id', 'bidbonds.template_id as template_id', 'bidbonds.created_at as bidbond_created', 'bidbonds.charge as bidbond_charge', 'tenders.period as tender_period')
+            ->join('tenders', 'tenders.id', '=', 'bidbonds.tender_id')
+            ->join('counterparties', 'counterparties.id', '=', 'tenders.counterparty_id')
+            ->join('companies', 'companies.id', '=', 'tenders.company_id')
+            ->orderByDesc('bidbonds.created_at')
+            ->limit(10)
+            ->get();
+    }
+
+    public function userPerformancebonds()
+    {
+        return Performancebond::filter()->select('performancebonds.id as performancebond_id', 'performancebonds.status as performancebond_status','performancebonds.unique_id as performancebond_secret', 'tenders.addressee as tender_addressee', 'tenders.effective_date as tender_effective_date', 'tenders.period as tender_period', 'tenders.number as tender_number', 'tenders.amount as tender_amount', 'tenders.purpose as tender_purpose', 'counterparties.name as counterparty_name', 'companies.name as company_name', 'counterparties.postal_address as counter_party_postal_address', 'tenders.company_id as company_id', 'performancebonds.template_id as template_id', 'performancebonds.created_at as performancebond_created', 'performancebonds.charge as performancebond_charge', 'tenders.period as tender_period')
+            ->join('tenders', 'tenders.id', '=', 'performancebonds.tender_id')
+            ->join('counterparties', 'counterparties.id', '=', 'tenders.counterparty_id')
+            ->join('companies', 'companies.id', '=', 'tenders.company_id')
+            ->orderByDesc('performancebonds.created_at')
+            ->limit(10)
+            ->get();
+    }
+
+    public function adminStats()
+    {
         return [
             'stats' => [
                 'bidbonds' => Bidbond::count(),

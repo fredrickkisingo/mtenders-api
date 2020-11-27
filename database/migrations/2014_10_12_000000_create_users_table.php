@@ -24,6 +24,7 @@ class CreateUsersTable extends Migration
             $table->dateTime('phone_number_verified_at')->nullable();
             $table->boolean('active')->default(0);
             $table->bigInteger('role_id')->default(0);
+            $table->boolean('is_admin')->default(0);
             $table->rememberToken();
             $table->softDeletes();
             $table->timestamps();

@@ -3,20 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Traits\GeneratesUniqueId;
 
 class Performancebond extends Model
 {
-    use GeneratesUniqueId;
-
     protected $fillable = [
-        'tender_id', 'charge', 'indemnity_cost', 'excise_duty', 'total', 'template_id', 'created_by'
+        'tender_id', 'charge', 'indemnity_cost', 'excise_duty', 'total', 'template_id', 'created_by', 'unique_id', 'paid', 'status', 'document'
     ];
-
-    public function uniqueIdColumn()
-    {
-        return 'unique_id';
-    }
 
     public function template()
     {
@@ -26,5 +18,14 @@ class Performancebond extends Model
     public function tender()
     {
         return $this->belongsTo(Tender::class);
+    }
+
+    public function scopeFilter($query)
+    {
+        if(! auth()->user()->is_admin) {
+            return $query->where('created_by', auth()->id());
+        }
+
+        return $query;
     }
 }

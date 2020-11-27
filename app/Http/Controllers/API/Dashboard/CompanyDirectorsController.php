@@ -47,6 +47,7 @@ class CompanyDirectorsController extends Controller
 
         CompanyDirector::create($request->all());
         $company = Company::findOrFail($request->company_id);
+        $this->authorize('update', $company);
 
         $company->update([
             'status' => 'approved'
@@ -97,7 +98,15 @@ class CompanyDirectorsController extends Controller
      */
     public function destroy(CompanyDirector $company_director)
     {
+        $company = Company::findOrFail($company_director->company_id);
+        $this->authorize('update', $company);
         $company_director->delete();
+
+        if($company->directors->count() == 0) {
+            $company->update([
+                'status' => 'pending'
+            ]);
+        }
 
         return 1;
     }

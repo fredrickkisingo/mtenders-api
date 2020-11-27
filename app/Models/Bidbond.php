@@ -10,11 +10,6 @@ class Bidbond extends Model
         'tender_id', 'charge', 'indemnity_cost', 'excise_duty', 'total', 'template_id', 'created_by', 'unique_id', 'paid', 'status', 'document'
     ];
 
-    public function uniqueIdColumn()
-    {
-        return 'unique_id';
-    }
-
     public function template()
     {
         return $this->belongsTo(BondTemplate::class, 'template_id', 'id');
@@ -23,5 +18,14 @@ class Bidbond extends Model
     public function tender()
     {
         return $this->belongsTo(Tender::class);
+    }
+
+    public function scopeFilter($query)
+    {
+        if(! auth()->user()->is_admin) {
+            return $query->where('created_by', auth()->id());
+        }
+
+        return $query;
     }
 }

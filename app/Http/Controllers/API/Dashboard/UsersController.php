@@ -18,6 +18,8 @@ class UsersController extends Controller
      */
     public function index()
     {
+        $this->authorize('viewAny', User::class);
+        
         return [
             'users' => User::get(['id', 'name', 'email', 'phone_number'])
         ];
@@ -30,6 +32,8 @@ class UsersController extends Controller
      */
     public function create()
     {
+        $this->authorize('create', User::class);
+
         return Role::get(['id', 'name']);
     }
 
@@ -41,6 +45,8 @@ class UsersController extends Controller
      */
     public function store(Request $request)
     {
+        $this->authorize('create', User::class);
+
         $request->validate([
             'name' => 'required',
             'id_number' => 'required',
@@ -65,6 +71,8 @@ class UsersController extends Controller
      */
     public function show(User $user)
     {
+        $this->authorize('view', User::class);
+
         return $user->parse();
     }
 

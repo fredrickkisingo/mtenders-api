@@ -15,6 +15,8 @@ class BidbondPricingController extends Controller
      */
     public function index()
     {
+        $this->authorize('viewAny', BidbondPricing::class);
+
         return BidbondPricing::get()->map(function($price) {
             return $price->parse();
         });
@@ -38,6 +40,8 @@ class BidbondPricingController extends Controller
      */
     public function store(Request $request)
     {
+        $this->authorize('create', BidbondPricing::class);
+
         $request->validate([
             'user_group_id' => 'required',
 			'lower_bound' => 'required',
@@ -83,6 +87,9 @@ class BidbondPricingController extends Controller
      */
     public function update(Request $request, $id)
     {
+        $pricing = BidbondPricing::findOrFail($id);
+        $this->authorize('update', $pricing);
+
         $request->validate([
             'user_group_id' => 'required',
 			'lower_bound' => 'required',
@@ -92,10 +99,7 @@ class BidbondPricingController extends Controller
 			'discount' => 'required'
         ]);
 
-        $data = $request->all();
-
-        $pricing = BidbondPricing::findOrFail($id);
-        $pricing->update($data);
+        $pricing->update($request->all());
 
 		return 1;
     }
@@ -108,6 +112,8 @@ class BidbondPricingController extends Controller
      */
     public function destroy(BidbondPricing $bidbond_pricing)
     {
+        $this->authorize('delete', $bidbond_pricing);
+        
         $bidbond_pricing->delete();
 
         return 1;

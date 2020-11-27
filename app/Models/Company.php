@@ -10,7 +10,7 @@ class Company extends Model
     use GeneratesUniqueId;
 
     protected $fillable = [
-        'name', 'crp', 'email', 'phone_number', 'physical_address', 'postal_address', 'unique_id', 'status'
+        'name', 'crp', 'email', 'phone_number', 'physical_address', 'postal_address', 'unique_id', 'status', 'user_id'
     ];
 
     public function uniqueIdColumn()
@@ -71,5 +71,14 @@ class Company extends Model
                 'path' => asset($file->path),
             ];
         });
+    }
+
+    public function scopeFilter($query)
+    {
+        if(! auth()->user()->is_admin) {
+            return $query->where('user_id', auth()->id());
+        }
+
+        return $query;
     }
 }

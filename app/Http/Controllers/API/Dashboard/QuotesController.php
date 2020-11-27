@@ -18,6 +18,8 @@ class QuotesController extends Controller
      */
     public function index()
     {
+        $this->authorize('viewAny', Quote::class);
+
         return Quote::get()->map(function($quote) {
             return $quote->parse();
         });
@@ -41,6 +43,8 @@ class QuotesController extends Controller
      */
     public function store(Request $request)
     {
+        $this->authorize('create', Quote::class);
+
         $request->validate([
             'email' => 'required|email',
             'amount' => 'required|numeric|min:50,000|max:5000000',

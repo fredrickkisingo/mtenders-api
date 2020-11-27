@@ -21,7 +21,11 @@ class RolesSeeder extends Seeder
         Role::create([
             'name' => 'customer', 
             'description' => 'customer', 
-            'permissions' => collect([])->toJson()
+            'permissions' => collect([
+                'bidbonds.view', 'bidbonds.store', 'bidbonds.update', 'bidbonds.destroy',
+                'performancebonds.view', 'performancebonds.store', 'performancebonds.update', 'performancebonds.destroy',
+                'companies.view', 'companies.store', 'companies.update', 'companies.destroy',
+            ])->toJson()
         ]);
     }
 }

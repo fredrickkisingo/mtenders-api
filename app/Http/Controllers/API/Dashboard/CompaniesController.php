@@ -17,7 +17,9 @@ class CompaniesController extends Controller
      */
     public function index()
     {
-        return Company::get()->map(function($company) {
+        $this->authorize('viewAny', Company::class);
+
+        return Company::filter()->get()->map(function($company) {
             return $company->parse();
         });
     }
@@ -51,6 +53,8 @@ class CompaniesController extends Controller
      */
     public function store(Request $request)
     {
+        $this->authorize('create', Company::class);
+
         $request->validate([
             'name' => 'required|max:191',
             'email' => 'required|email|max:191',
@@ -62,6 +66,7 @@ class CompaniesController extends Controller
         ]);
 
         $data = $request->all();
+        $data['user_id'] = auth()->id();
 
         $company = Company::create($data);
 
@@ -88,6 +93,7 @@ class CompaniesController extends Controller
     public function show($id)
     {
         $company = Company::where('unique_id', $id)->firstOrFail();
+        $this->authorize('view', $company);
         
         return $company->fullInfo();
     }
@@ -112,6 +118,8 @@ class CompaniesController extends Controller
      */
     public function update(Request $request, Company $company)
     {
+        $this->authorize('update', $company);
+
         $request->validate([
             'name' => 'required|max:191',
             'email' => 'required|email|max:191',

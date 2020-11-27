@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API\Dashboard;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Auth;
 
 class ProfileController extends Controller
 {
@@ -97,5 +98,23 @@ class ProfileController extends Controller
         ]);
 
         return $user->getInfo();
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $request->validate([
+            'current_password' => 'required',
+            'new_password' => 'required|confirmed'
+        ]);
+
+        if(Auth::attempt(auth()->user()->email, $request->current_pasword)) {
+            auth()->user()->update([
+                'password' => $request->new_password
+            ]);
+
+            return auth()->user()->parse();
+        } else {
+            abort(422, 'Incorrect current password');
+        }
     }
 }

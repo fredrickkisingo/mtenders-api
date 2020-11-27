@@ -10,11 +10,15 @@ class PerformancebondPricingController extends Controller
 {
     public function index()
     {
+        $this->authorize('viewAny', PerformancebondPricing::class);
+
         return PerformancebondPricing::get();
     }
     
     public function store(Request $request)
     {
+        $this->authorize('create', PerformancebondPricing::class);
+
         $request->validate([
             'user_group_id' => 'required',
 			'lower_bound' => 'required',
@@ -31,6 +35,9 @@ class PerformancebondPricingController extends Controller
 
     public function update(Request $request, $id)
     {
+        $pricing = PerformancebondPricing::findOrFail($id);
+        $this->authorize('update', $pricing);
+
         $request->validate([
             'user_group_id' => 'required',
 			'lower_bound' => 'required',
@@ -40,16 +47,15 @@ class PerformancebondPricingController extends Controller
 			'discount' => 'required'
         ]);
 
-        $data = $request->all();
-
-        $pricing = PerformancebondPricing::findOrFail($id);
-        $pricing->update($data);
+        $pricing->update($request->all());
 
 		return 1;
     }
 
     public function destroy(PerformancebondPricing $performancebond_pricing)
     {
+        $this->authorize('delete', $performancebond_pricing);
+
         $performancebond_pricing->delete();
 
         return 1;

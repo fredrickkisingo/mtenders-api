@@ -28,7 +28,7 @@ class AuthController extends Controller
             'active' => 1
         ]);
 
-        return 1;
+        return $this->login($request);
     }
 
     public function login(Request $request)

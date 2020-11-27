@@ -15,6 +15,8 @@ class CounterpartiesController extends Controller
      */
     public function index()
     {
+        $this->authorize('viewAny', Counterparty::class);
+
         return Counterparty::get(['name', 'unique_id', 'physical_address', 'postal_address', 'category', 'id']);
     }
 
@@ -36,6 +38,8 @@ class CounterpartiesController extends Controller
      */
     public function store(Request $request)
     {
+        $this->authorize('create', Counterparty::class);
+
         $request->validate([
             'name' => 'required',
             'physical_address' => 'required', 
@@ -56,6 +60,8 @@ class CounterpartiesController extends Controller
      */
     public function show(Counterparty $counterparty)
     {
+        $this->authorize('view', Counterparty::class);
+
         return $counterparty;
     }
 
@@ -79,6 +85,8 @@ class CounterpartiesController extends Controller
      */
     public function update(Request $request, Counterparty $counterparty)
     {
+        $this->authorize('update', $counterparty);
+
         $request->validate([
             'name' => 'required',
             'physical_address' => 'required', 
@@ -99,6 +107,8 @@ class CounterpartiesController extends Controller
      */
     public function destroy(Counterparty $counterparty)
     {
+        $this->authorize('delete', $counterparty);
+
         $counterparty->delete();
 
         return 1;

@@ -11,6 +11,7 @@ use App\Models\BidbondPricing;
 use App\Models\Setting;
 use App\Models\Bidbond;
 use App\Models\BondTemplate;
+use App\Payment;
 use Illuminate\Support\Str;
 use File;
 
@@ -23,7 +24,9 @@ class BidbondsController extends Controller
      */
     public function index()
     {
-        return Bidbond::select('bidbonds.id as bidbond_id', 'bidbonds.unique_id as bidbond_secret', 'tenders.addressee as tender_addressee', 'tenders.effective_date as tender_effective_date', 'tenders.period as tender_period', 'tenders.number as tender_number', 'tenders.amount as tender_amount', 'tenders.purpose as tender_purpose', 'counterparties.name as counterparty_name', 'companies.name as company_name', 'counterparties.postal_address as counter_party_postal_address', 'tenders.company_id as company_id', 'bidbonds.template_id as template_id', 'bidbonds.created_at as bidbond_created', 'bidbonds.charge as bidbond_charge', 'tenders.period as tender_period')
+        $this->authorize('viewAny', Bidbond::class);
+
+        return Bidbond::filter()->select('bidbonds.id as bidbond_id', 'bidbonds.unique_id as bidbond_secret', 'tenders.addressee as tender_addressee', 'tenders.effective_date as tender_effective_date', 'tenders.period as tender_period', 'tenders.number as tender_number', 'tenders.amount as tender_amount', 'tenders.purpose as tender_purpose', 'counterparties.name as counterparty_name', 'companies.name as company_name', 'counterparties.postal_address as counter_party_postal_address', 'tenders.company_id as company_id', 'bidbonds.template_id as template_id', 'bidbonds.created_at as bidbond_created', 'bidbonds.charge as bidbond_charge', 'tenders.period as tender_period')
             ->join('tenders', 'tenders.id', '=', 'bidbonds.tender_id')
             ->join('counterparties', 'counterparties.id', '=', 'tenders.counterparty_id')
             ->join('companies', 'companies.id', '=', 'tenders.company_id')
@@ -37,8 +40,10 @@ class BidbondsController extends Controller
      */
     public function create()
     {
+        $this->authorize('create', Bidbond::class);
+
         return [
-            'companies' => Company::get(['id', 'name']),
+            'companies' => Company::filter()->get(['id', 'name']),
             'counterparties' => Counterparty::get(['id', 'name'])
         ];
     }
@@ -51,6 +56,8 @@ class BidbondsController extends Controller
      */
     public function store(Request $request)
     {
+        $this->authorize('create', Bidbond::class);
+
         $request->validate([
             'company_id' => 'required',
             'counterparty_id' => 'required|exists:counterparties,id',
@@ -109,12 +116,14 @@ class BidbondsController extends Controller
             return $this->generateUniqueId();
         }
 
-        return strtoupper($id);
+        return 'B' . strtoupper($id);
     }
 
     public static function calculateBidBondCharge($amount, $group_id)
     {
-        $pricing = BidbondPricing::where('user_group_id', '=', $group_id)
+        $role_id = $group_id == 0 ? 2 : $group_id;
+        
+        $pricing = BidbondPricing::where('user_group_id', '=', $role_id)
             ->where('lower_bound', '<=', $amount)
             ->where('upper_bound', '>=', $amount)
             ->first();
@@ -139,7 +148,7 @@ class BidbondsController extends Controller
             'amount' => 'required'
         ]);
 
-        $bid_bond_charge = $this->calculateBidBondCharge($request->amount, auth()->guard('api')->user()->role_id);
+        $bid_bond_charge = self::calculateBidBondCharge($request->amount, auth()->guard('api')->user()->role_id);
         $excise_charge = 0.2 * $bid_bond_charge;
         $indemnity_cost = Setting::where('option', 'indemnity_cost')->first()->value;
 
@@ -162,6 +171,7 @@ class BidbondsController extends Controller
     public function show($unique_id)
     {
         $bidbond = Bidbond::where('unique_id', $unique_id)->firstOrFail();
+        $this->authorize('view', $bidbond);
 
         return [
             'number' => $bidbond->unique_id,
@@ -174,12 +184,13 @@ class BidbondsController extends Controller
     public function view($unique_id)
     {
         $bidbond = Bidbond::where('unique_id', $unique_id)->firstOrFail();
+        $this->authorize('view', $bidbond);
 
         if(! $bidbond->paid) {
             return 0;
         }
 
-        return view('bond_templates.' . $bidbond->template->unique_id)->with([
+        return view('bidbond_templates.' . $bidbond->template->unique_id)->with([
             'todays_date'=> now()->format('jS, F Y'),
             'counter_party_name' => $bidbond->tender->counterparty->name,
             'counter_party_postal_address' => $bidbond->tender->counterparty->postal_address,
@@ -214,6 +225,7 @@ class BidbondsController extends Controller
         ]);
 
         $bidbond = Bidbond::where('unique_id', $unique_id)->firstOrFail();
+        $this->authorize('upload', $bidbond);
 
         $document = $request->bidbond;
         $path = 'uploads/bidbonds/';
@@ -236,11 +248,17 @@ class BidbondsController extends Controller
         ]);
 
         $bidbond = Bidbond::where('unique_id', $request->secret)->first();
+        $this->authorize('view', $bidbond);
+
+        $payment = Payment::where('account', $request->secret)->get()->sum('amount');
 
         return [
             'paid' => $bidbond->paid,
             'charge' => [
-                'total' => $bidbond->total
+                'partial' => $payment > 0 ? 1 : 0,
+                'total' => $bidbond->total - $payment,
+                'original' => $bidbond->total,
+                'paid' => $payment
             ]
         ];
     }
@@ -248,15 +266,24 @@ class BidbondsController extends Controller
     public function confirmPayment(Request $request)
     {
         $bidbond = Bidbond::where('unique_id', $request->account)->first();
+        $this->authorize('update', $bidbond);
 
-        // TODO: check if payment received
+        $payment = Payment::where('account', $request->account);
 
-        $bidbond->update([
-            'paid' => 1,
-            'status' => 'processing'
-        ]);
+        if($payment->exists()) {
+            if($payment->get()->sum('amount') >= $bidbond->total) {
+                $bidbond->update([
+                    'paid' => 1,
+                    'status' => 'processing'
+                ]);
 
-        return 1;
+                return 1;
+            } else {
+                return 2;
+            }
+        } else {
+            return 0;
+        }
     }
 
     /**

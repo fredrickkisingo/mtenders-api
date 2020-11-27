@@ -13,7 +13,7 @@ class InitController extends Controller
 
         return [
             'authenticated' => $auth->check(),
-            'user' => $auth->check() ? $auth->user()->getInfo() : null
+            'user' => $auth->check() ? $auth->user()->parse() : null
         ];
     }
 }
