@@ -109,7 +109,7 @@ class QuotesController extends Controller
         $dat['bid_bond_charge'] = (int)ceil($pricing['bid_bond_charge']);
         $dat['indemnity_cost'] = $pricing['indemnity_cost'];
 
-        $this->sendQuote($quote);
+        // $this->sendQuote($quote);
 
         return $dat;
     }

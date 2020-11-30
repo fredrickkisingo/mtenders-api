@@ -14,12 +14,7 @@ class SettingsSeeder extends Seeder
     {
         Setting::create([
             'option' => 'indemnity_cost',
-            'value' => 1000
-        ]);
-
-        Setting::create([
-            'option' => 'cr12_search_cost',
-            'value' => 650
+            'value' => 1
         ]);
     }
 }

@@ -2,7 +2,7 @@
 
 namespace App\Policies;
 
-use App\Models\BidbondTemplate;
+use App\Models\BondTemplate;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
@@ -25,10 +25,10 @@ class BondTemplatePolicy
      * Determine whether the user can view the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\BidbondTemplate  $bidbondTemplate
+     * @param  \App\BondTemplate  $bondTemplate
      * @return mixed
      */
-    public function view(User $user, BidbondTemplate $bidbondTemplate)
+    public function view(User $user, BondTemplate $bondTemplate)
     {
         return $user->permissions()->contains('bond_templates.view');
     }
@@ -48,10 +48,10 @@ class BondTemplatePolicy
      * Determine whether the user can update the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\BidbondTemplate  $bidbondTemplate
+     * @param  \App\BondTemplate  $bondTemplate
      * @return mixed
      */
-    public function update(User $user, BidbondTemplate $bidbondTemplate)
+    public function update(User $user, BondTemplate $bondTemplate)
     {
         return $user->permissions()->contains('bond_templates.update');
     }
@@ -60,10 +60,10 @@ class BondTemplatePolicy
      * Determine whether the user can delete the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\BidbondTemplate  $bidbondTemplate
+     * @param  \App\BondTemplate  $bondTemplate
      * @return mixed
      */
-    public function delete(User $user, BidbondTemplate $bidbondTemplate)
+    public function delete(User $user, BondTemplate $bondTemplate)
     {
         return $user->permissions()->contains('bond_templates.destroy');
     }
@@ -72,10 +72,10 @@ class BondTemplatePolicy
      * Determine whether the user can restore the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\BidbondTemplate  $bidbondTemplate
+     * @param  \App\BondTemplate  $bondTemplate
      * @return mixed
      */
-    public function restore(User $user, BidbondTemplate $bidbondTemplate)
+    public function restore(User $user, BondTemplate $bondTemplate)
     {
         //
     }
@@ -84,10 +84,10 @@ class BondTemplatePolicy
      * Determine whether the user can permanently delete the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\BidbondTemplate  $bidbondTemplate
+     * @param  \App\BondTemplate  $bondTemplate
      * @return mixed
      */
-    public function forceDelete(User $user, BidbondTemplate $bidbondTemplate)
+    public function forceDelete(User $user, BondTemplate $bondTemplate)
     {
         //
     }

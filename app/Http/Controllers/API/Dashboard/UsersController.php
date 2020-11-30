@@ -71,7 +71,7 @@ class UsersController extends Controller
      */
     public function show(User $user)
     {
-        $this->authorize('view', User::class);
+        $this->authorize('view', $user);
 
         return $user->parse();
     }

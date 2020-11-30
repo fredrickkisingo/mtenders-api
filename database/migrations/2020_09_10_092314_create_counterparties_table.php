@@ -15,7 +15,7 @@ class CreateCounterpartiesTable extends Migration
     {
         Schema::create('counterparties', function (Blueprint $table) {
             $table->id();
-            $table->string('name')->unique();
+            $table->string('name');
             $table->string('category');
             $table->string('unique_id')->unique();
             $table->string('physical_address');

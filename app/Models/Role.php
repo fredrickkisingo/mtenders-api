@@ -21,7 +21,8 @@ class Role extends Model
         'companies.view', 'companies.store', 'companies.update', 'companies.destroy',
         'bond_templates.view', 'bond_templates.store', 'bond_templates.update', 'bond_templates.destroy',
         'quotes.view', 'quotes.store', 'quotes.update', 'quotes.destroy',
-        'settings.view', 'settings.update'
+        'settings.view', 'settings.update',
+        'bidbonds.download-preview', 'performancebonds.download-preview', 
     ];
 
     public function parse()

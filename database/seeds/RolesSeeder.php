@@ -25,6 +25,7 @@ class RolesSeeder extends Seeder
                 'bidbonds.view', 'bidbonds.store', 'bidbonds.update', 'bidbonds.destroy',
                 'performancebonds.view', 'performancebonds.store', 'performancebonds.update', 'performancebonds.destroy',
                 'companies.view', 'companies.store', 'companies.update', 'companies.destroy',
+                'bond-templates.view'
             ])->toJson()
         ]);
     }

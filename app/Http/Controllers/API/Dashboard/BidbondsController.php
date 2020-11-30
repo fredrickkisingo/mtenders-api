@@ -256,8 +256,8 @@ class BidbondsController extends Controller
             'paid' => $bidbond->paid,
             'charge' => [
                 'partial' => $payment > 0 ? 1 : 0,
-                'total' => $bidbond->total - $payment,
-                'original' => $bidbond->total,
+                'total' => round($bidbond->total - $payment, 2),
+                'original' => round($bidbond->total, 2),
                 'paid' => $payment
             ]
         ];

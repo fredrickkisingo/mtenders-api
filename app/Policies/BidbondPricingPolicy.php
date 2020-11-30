@@ -2,7 +2,7 @@
 
 namespace App\Policies;
 
-use App\Models\BidbondPolicy;
+use App\Models\BidbondPricing;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
@@ -25,10 +25,10 @@ class BidbondPricingPolicy
      * Determine whether the user can view the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\BidbondPolicy  $bidbondPolicy
+     * @param  \App\BidbondPricing  $bidbondPricing
      * @return mixed
      */
-    public function view(User $user, BidbondPolicy $bidbondPolicy)
+    public function view(User $user, BidbondPricing $bidbondPricing)
     {
         //
     }
@@ -48,10 +48,10 @@ class BidbondPricingPolicy
      * Determine whether the user can update the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\BidbondPolicy  $bidbondPolicy
+     * @param  \App\BidbondPricing  $bidbondPricing
      * @return mixed
      */
-    public function update(User $user, BidbondPolicy $bidbondPolicy)
+    public function update(User $user, BidbondPricing $bidbondPricing)
     {
         return $user->permissions()->contains('bidbond_pricing.update');
     }
@@ -60,10 +60,10 @@ class BidbondPricingPolicy
      * Determine whether the user can delete the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\BidbondPolicy  $bidbondPolicy
+     * @param  \App\BidbondPricing  $bidbondPricing
      * @return mixed
      */
-    public function delete(User $user, BidbondPolicy $bidbondPolicy)
+    public function delete(User $user, BidbondPricing $bidbondPricing)
     {
         return $user->permissions()->contains('bidbond_pricing.destroy');
     }
@@ -72,10 +72,10 @@ class BidbondPricingPolicy
      * Determine whether the user can restore the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\BidbondPolicy  $bidbondPolicy
+     * @param  \App\BidbondPricing  $bidbondPricing
      * @return mixed
      */
-    public function restore(User $user, BidbondPolicy $bidbondPolicy)
+    public function restore(User $user, BidbondPricing $bidbondPricing)
     {
         //
     }
@@ -84,10 +84,10 @@ class BidbondPricingPolicy
      * Determine whether the user can permanently delete the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\BidbondPolicy  $bidbondPolicy
+     * @param  \App\BidbondPricing  $bidbondPricing
      * @return mixed
      */
-    public function forceDelete(User $user, BidbondPolicy $bidbondPolicy)
+    public function forceDelete(User $user, BidbondPricing $bidbondPricing)
     {
         //
     }
