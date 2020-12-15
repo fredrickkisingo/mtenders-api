@@ -82,9 +82,7 @@ class BondTemplatesController extends Controller
      */
     public function show(BondTemplate $bond_template)
     {
-        $this->authorize('view', $bond_template);
-
-        $data = array_flip(self::create());
+        $data = array_flip(BondTemplate::PARAMS);
 
 		return view($bond_template->type . '_templates/' . $bond_template->unique_id)->with($data);
     }

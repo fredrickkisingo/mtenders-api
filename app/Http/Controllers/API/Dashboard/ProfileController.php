@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API\Dashboard;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Auth;
+use Futurefast\Tradesk\SMS;
 
 class ProfileController extends Controller
 {
@@ -84,9 +85,23 @@ class ProfileController extends Controller
             ]);
         }
 
+        $this->sendSms($code, $request->phone_number);
+
         return [
-            'code' => $code
+            'code' => ''
         ];
+    }
+
+    public function sendSms($code, $phone_number)
+    {
+        $sms = SMS::config([
+            'app_key' => '5fd8d260b4118',
+            'app_secret' => 'D@t@2018#1234'
+        ]);
+    
+        $sms->to($phone_number)->message("Hello, your OTP is $code")->send();
+
+        return 1;
     }
 
     public function updateId($id_number)

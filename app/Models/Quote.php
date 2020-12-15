@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Quote extends Model
 {
     protected $fillable = [
-        'email', 'tenure', 'amount', 'charge', 'counterparty_id', 'type'
+        'email', 'tenure', 'amount', 'charge', 'counterparty_id', 'type', 'phone_number'
     ];
 
     protected $dates = [
@@ -30,6 +30,7 @@ class Quote extends Model
             'counterparty' => $this->counterparty->name,
             'type' => $this->type,
             'created_at' => $this->created_at->format('Y m d'),
+            'phone_number' => $this->phone_number
         ];
     }
 }

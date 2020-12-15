@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "54383c7c156833bf3920094513e2aa85",
+    "content-hash": "ba46b4371fd42c67fe546b6320432b41",
     "packages": [
         {
             "name": "asm89/stack-cors",
@@ -5032,6 +5032,53 @@
             "description": "CssToInlineStyles is a class that enables you to convert HTML-pages/files into HTML-pages/files with inline styles. This is very useful when you're sending emails.",
             "homepage": "https://github.com/tijsverkoyen/CssToInlineStyles",
             "time": "2020-07-13T06:12:54+00:00"
+        },
+        {
+            "name": "tradesk/sms",
+            "version": "1.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Tradesk/sms.git",
+                "reference": "50e2f6f2517a669fc37bdd962023efb51db2c78f"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Tradesk/sms/zipball/50e2f6f2517a669fc37bdd962023efb51db2c78f",
+                "reference": "50e2f6f2517a669fc37bdd962023efb51db2c78f",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=5.4.0"
+            },
+            "type": "library",
+            "autoload": {
+                "files": [
+                    "helpers/helpers.php"
+                ],
+                "psr-4": {
+                    "Futurefast\\Tradesk\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "roksta",
+                    "email": "roksta21@gmail.com"
+                }
+            ],
+            "description": "Tradesk SMS SDK",
+            "keywords": [
+                "sms",
+                "tradesk"
+            ],
+            "support": {
+                "issues": "https://github.com/Tradesk/sms/issues",
+                "source": "https://github.com/Tradesk/sms/tree/1.0.2"
+            },
+            "time": "2020-12-15T15:17:12+00:00"
         },
         {
             "name": "vlucas/phpdotenv",

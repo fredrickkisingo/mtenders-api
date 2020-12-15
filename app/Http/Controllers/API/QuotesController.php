@@ -48,7 +48,8 @@ class QuotesController extends Controller
             'amount' => 'required|numeric|min:50,000|max:5000000',
             'tenure' => 'required|in:30,60,90,120,150,180,210,365',
             'counterparty' => 'required',
-            'type' => 'required'
+            'type' => 'required',
+            'phone_number' => 'required'
         ]);
 
         if($request->type == 'bidbond') {
@@ -74,6 +75,7 @@ class QuotesController extends Controller
         $data['charge'] = ceil($pricing['total']);
         $data['type'] = 'bidbond';
         $data['counterparty_id'] = $request->counterparty;
+        $data['phone_number'] = $request->phone_number;
         $quote = Quote::create($data);
 
         $dat['total'] = ceil($pricing['total']);
@@ -102,6 +104,7 @@ class QuotesController extends Controller
         $data['charge'] = ceil($pricing['total']);
         $data['type'] = 'performance';
         $data['counterparty_id'] = $request->counterparty;
+        $data['phone_number'] = $request->phone_number;
         $quote = Quote::create($data);
 
         $dat['total'] = ceil($pricing['total']);
@@ -109,7 +112,7 @@ class QuotesController extends Controller
         $dat['bid_bond_charge'] = (int)ceil($pricing['bid_bond_charge']);
         $dat['indemnity_cost'] = $pricing['indemnity_cost'];
 
-        // $this->sendQuote($quote);
+        $this->sendQuote($quote);
 
         return $dat;
     }

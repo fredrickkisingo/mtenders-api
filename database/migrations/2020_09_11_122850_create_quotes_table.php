@@ -16,6 +16,7 @@ class CreateQuotesTable extends Migration
         Schema::create('quotes', function (Blueprint $table) {
             $table->id();
             $table->string('email');
+            $table->string('phone_number');
             $table->string('tenure');
             $table->double('amount', 2);
             $table->double('charge', 2);

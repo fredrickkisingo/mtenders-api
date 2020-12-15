@@ -18,7 +18,7 @@ class BondTemplatePolicy
      */
     public function viewAny(User $user)
     {
-        return $user->permissions()->contains('bond_templates.view');
+        return true;
     }
 
     /**
@@ -30,7 +30,7 @@ class BondTemplatePolicy
      */
     public function view(User $user, BondTemplate $bondTemplate)
     {
-        return $user->permissions()->contains('bond_templates.view');
+        return true;
     }
 
     /**
