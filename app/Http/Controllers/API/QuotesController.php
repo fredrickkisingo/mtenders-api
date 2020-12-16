@@ -12,6 +12,7 @@ use App\Models\Setting;
 use App\Models\Counterparty;
 use App\Mail\BidbondQuote;
 use Mail;
+use Futurefast\Tradesk\Sms;
 
 class QuotesController extends Controller
 {
@@ -120,6 +121,13 @@ class QuotesController extends Controller
     private function sendQuote($quote)
     {
         Mail::to($quote->email)->send(new BidbondQuote($quote));
+
+        $sms = SMS::config([
+            'app_key' => '5fd8d260b4118',
+            'app_secret' => 'D@t@2018#1234'
+        ]);
+    
+        $sms->to($quote->phone_number)->message("Your quote for KES $quote->amount is KES $quote->charge")->send();
 
         return 'email_sent';
     }

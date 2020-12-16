@@ -108,6 +108,16 @@ class BidbondsController extends Controller
         return $bid_bond;
     }
 
+    public function sendSms($bidbond)
+    {
+        $sms = SMS::config([
+            'app_key' => '5fd8d260b4118',
+            'app_secret' => 'D@t@2018#1234'
+        ]);
+    
+        $sms->to(auth()->guard('api')->user()->phone_number)->message("Your bidbond request has been received. We will notify you once it is ready for download.")->send();
+    }
+
     public function generateUniqueId()
     {
         $id = Str::random(5);
@@ -276,6 +286,8 @@ class BidbondsController extends Controller
                     'paid' => 1,
                     'status' => 'processing'
                 ]);
+
+                $this->sendSms($bidbond);
 
                 return 1;
             } else {
