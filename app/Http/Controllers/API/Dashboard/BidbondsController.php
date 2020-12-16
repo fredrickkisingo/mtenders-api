@@ -13,7 +13,11 @@ use App\Models\Bidbond;
 use App\Models\BondTemplate;
 use App\Payment;
 use Illuminate\Support\Str;
+use Futurefast\Tradesk\SMS;
 use File;
+use PDF;
+use Mail;
+use App\Mail\BidbondRequested;
 
 class BidbondsController extends Controller
 {
@@ -195,7 +199,7 @@ class BidbondsController extends Controller
     {
         $bidbond = Bidbond::where('unique_id', $unique_id)->firstOrFail();
         $this->authorize('view', $bidbond);
-
+$this->sendEmail($bidbond);
         if(! $bidbond->paid) {
             return 0;
         }
@@ -287,7 +291,8 @@ class BidbondsController extends Controller
                     'status' => 'processing'
                 ]);
 
-                $this->sendSms($bidbond);
+                // $this->sendSms($bidbond);
+                $this->sendEmail($bidbond);
 
                 return 1;
             } else {
@@ -296,6 +301,27 @@ class BidbondsController extends Controller
         } else {
             return 0;
         }
+    }
+
+    public function sendEmail($bidbond)
+    {
+        $pdf = PDF::loadView('bidbond_templates.' . $bidbond->template->unique_id, [
+            'todays_date'=> now()->format('jS, F Y'),
+            'counter_party_name' => $bidbond->tender->counterparty->name,
+            'counter_party_postal_address' => $bidbond->tender->counterparty->postal_address,
+            'tender_addressee' => $bidbond->tender->addressee,
+            'tender_effective_date' => $bidbond->tender->effective_date,
+            'tender_expiry_date' => $bidbond->tender->expiry(),
+            'tender_number' => $bidbond->tender->unique_id,
+            'tender_amount_number' => $bidbond->total,
+            'tender_amount_words' => $bidbond->total,
+            'tender_purpose' => $bidbond->tender->purpose,
+            'company_name' => $bidbond->tender->company->name,
+            'company_postal_address' => $bidbond->tender->company->postal_address,
+            'bidbond_reference' => $bidbond->unique_id
+        ])->save(public_path('requests') . '/' . $bidbond->unique_id . '.pdf');
+
+        Mail::to('mbuthias21@gmail.com')->send(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
     }
 
     /**
