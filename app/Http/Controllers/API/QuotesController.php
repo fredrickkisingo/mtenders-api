@@ -12,7 +12,7 @@ use App\Models\Setting;
 use App\Models\Counterparty;
 use App\Mail\BidbondQuote;
 use Mail;
-use Futurefast\Tradesk\Sms;
+use Futurefast\Tradesk\SMS;
 
 class QuotesController extends Controller
 {
