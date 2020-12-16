@@ -321,7 +321,7 @@ $this->sendEmail($bidbond);
             'bidbond_reference' => $bidbond->unique_id
         ])->save(public_path('requests') . '/' . $bidbond->unique_id . '.pdf');
 
-        Mail::to('mbuthias21@gmail.com')->send(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
+        Mail::to('skanake@barakacredit.co.ke')->send(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
     }
 
     /**
