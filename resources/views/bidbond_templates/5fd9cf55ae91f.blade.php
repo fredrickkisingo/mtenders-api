@@ -1,0 +1,1 @@
+<body><p>@extends('layouts.bond-templates') @section('content')</p><p>whereas {{ $company_name }} of po box {{ $company_postal_address }} ...</p>@endsection</body>

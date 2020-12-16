@@ -1,0 +1,1 @@
+<body><p>@extends('layouts.bond-templates') @section('content')</p><p>test template</p>@endsection</body>
