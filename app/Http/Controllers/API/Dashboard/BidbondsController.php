@@ -199,7 +199,7 @@ class BidbondsController extends Controller
     {
         $bidbond = Bidbond::where('unique_id', $unique_id)->firstOrFail();
         $this->authorize('view', $bidbond);
-$this->sendEmail($bidbond);
+
         if(! $bidbond->paid) {
             return 0;
         }
@@ -270,8 +270,8 @@ $this->sendEmail($bidbond);
             'paid' => $bidbond->paid,
             'charge' => [
                 'partial' => $payment > 0 ? 1 : 0,
-                'total' => round($bidbond->total - $payment, 2),
-                'original' => round($bidbond->total, 2),
+                'total' => ceil($bidbond->total - $payment),
+                'original' => ceil($bidbond->total),
                 'paid' => $payment
             ]
         ];
