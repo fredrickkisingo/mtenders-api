@@ -62,7 +62,6 @@ class CompaniesController extends Controller
             'postal_address' => 'required',
             'physical_address' => 'required',
             'crp' => 'required|unique:companies',
-            'company_resolution' => 'required',
         ]);
 
         $data = $request->all();
@@ -70,16 +69,18 @@ class CompaniesController extends Controller
 
         $company = Company::create($data);
 
-        $path = 'uploads/companies/attachments/';
-        $file = $request->company_resolution;
-        $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+        if(gettype($request->company_resolution) != 'string') {
+            $path = 'uploads/companies/attachments/';
+            $file = $request->company_resolution;
+            $filename = uniqid() . '.' . $file->getClientOriginalExtension();
 
-        File::put(public_path($path . $filename), $request->company_resolution);
+            File::put(public_path($path . $filename), $request->company_resolution);
 
-        $company->attachments()->create([
-            'name' => 'company_resolution',
-            'path' => $path . $filename,
-        ]);
+            $company->attachments()->create([
+                'name' => 'company_resolution',
+                'path' => $path . $filename,
+            ]);
+        }
 
         return $company;
     }
