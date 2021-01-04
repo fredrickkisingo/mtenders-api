@@ -321,7 +321,7 @@ class BidbondsController extends Controller
             'bidbond_reference' => $bidbond->unique_id
         ])->save(public_path('requests') . '/' . $bidbond->unique_id . '.pdf');
 
-        Mail::to('skanake@barakacredit.co.ke')->send(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
+        // Mail::to('skanake@barakacredit.co.ke')->send(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
     }
 
     /**

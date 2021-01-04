@@ -1,51 +1,58 @@
 <!DOCTYPE html>
 <html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <title>Bid Bond Document</title>
+        <style>
+            .nic-logo {
+                text-align: center;
+                margin-bottom: 20px;
+            }
+            .nic-logo img {
+                height: 100px;
+                background: #246fb6;
+            }
 
-<head>
-  <meta charset="UTF-8">
-  <title>Bid Bond Document</title>
-  <style>
-    .nic-logo {
-    text-align: center;
-    margin-bottom: 20px; }
-    .nic-logo img {
-      height: 100px;
-      background: #246fb6; }
+            .header {
+            }
+            .header .text-blue {
+                color: #246fb6;
+                font-size: 14px;
+            }
+            .header .text-blue .fa {
+                font-size: 5px;
+            }
+            .header h3 {
+                margin-top: 20px;
+                font-size: 18px;
+            }
 
-  .header {}
-    .header .text-blue {
-      color: #246fb6;
-      font-size: 14px; }
-      .header .text-blue .fa {
-        font-size: 5px; }
-    .header h3 {
-      margin-top: 20px;
-      font-size: 18px; }
+            .signatories {
+                display: block;
+                margin-top: 50px;
+            }
+            .signatories .float-right {
+                float: right;
+            }
+            .signatories .float-left {
+                float: left;
+            }
+            .signatories img {
+                height: 50px;
+            }
 
-  .signatories {
-    display: block;
-    margin-top: 50px; }
-    .signatories .float-right {
-      float: right; }
-    .signatories .float-left {
-      float: left; }
-    .signatories img {
-      height: 50px; }
+            .qr-code {
+                text-align: center;
+                display: block;
+            }
+        </style>
+    </head>
 
-  .qr-code {
-    text-align: center;
-    display: block; }
-  </style>
-</head>
+    <body>
+        <div class="header">
+            <h3 class="text-center">BID SECURITY</h3>
 
-<body>
-  <div class="header">
-    <div class="text-center mb-5">
-      {{-- <img src="{{env('GATEWAY_URL')}}/logo.png" alt="logo" class="logo" height="100px"> --}}
-    </div>
-    
-    <h3 class="text-center">BID SECURITY</h3>
-
-    @yield('content')
-
-  </div>
+            @yield('content')
+        </div>
+    </body>
+</html>

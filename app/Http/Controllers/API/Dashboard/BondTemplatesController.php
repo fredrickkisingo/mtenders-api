@@ -67,11 +67,10 @@ class BondTemplatesController extends Controller
 		str_replace("@section('content')", "", $content);
 		str_replace( "@endsection", "", $content);
 		$bidbond_content = "@extends('layouts.bond-templates') @section('content')" . $content . "@endsection";
-		$bidbond_html = new Crawler($bidbond_content);
 
 		$bidbond_file_path = resource_path() . '/views/' . $type . '_templates/' . $name . '.blade.php';
 
-		File::put( $bidbond_file_path, $bidbond_html->html());
+		File::put( $bidbond_file_path, $bidbond_content);
 	}
 
     /**

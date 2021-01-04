@@ -15,7 +15,7 @@ class UsersTableSeeder extends Seeder
     {
         User::create([
             'name' => 'admin user',
-            'email' => 'admin@site.com',
+            'email' => 'admin@mtenders.com',
             'password' => Hash::make('password'),
             'id_number' => '29314419',
             'phone_number' => '0714995379',
