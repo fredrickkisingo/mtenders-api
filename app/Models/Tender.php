@@ -34,6 +34,6 @@ class Tender extends Model
 
     public function expiry()
     {
-        return $this->effective_date->addDays($this->period);
+        return $this->effective_date->addDays($this->period)->format('Y-m-d');
     }
 }

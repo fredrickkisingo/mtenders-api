@@ -18,6 +18,7 @@ use File;
 use PDF;
 use Mail;
 use App\Mail\BidbondRequested;
+use NumberToWords\NumberToWords;
 
 class BidbondsController extends Controller
 {
@@ -204,16 +205,19 @@ class BidbondsController extends Controller
             return 0;
         }
 
+        $numberToWords = new NumberToWords();
+        $numberTransformer = $numberToWords->getNumberTransformer('en');
+
         return view('bidbond_templates.' . $bidbond->template->unique_id)->with([
             'todays_date'=> now()->format('jS, F Y'),
             'counter_party_name' => $bidbond->tender->counterparty->name,
             'counter_party_postal_address' => $bidbond->tender->counterparty->postal_address,
             'tender_addressee' => $bidbond->tender->addressee,
-            'tender_effective_date' => $bidbond->tender->effective_date,
+            'tender_effective_date' => $bidbond->tender->effective_date->format('Y-m-d'),
             'tender_expiry_date' => $bidbond->tender->expiry(),
-            'tender_number' => $bidbond->tender->unique_id,
-            'tender_amount_number' => $bidbond->total,
-            'tender_amount_words' => $bidbond->total,
+            'tender_number' => $bidbond->tender->number,
+            'tender_amount_number' => round($bidbond->tender->amount, 2),
+            'tender_amount_words' => $numberTransformer->toWords($bidbond->tender->amount),
             'tender_purpose' => $bidbond->tender->purpose,
             'company_name' => $bidbond->tender->company->name,
             'company_postal_address' => $bidbond->tender->company->postal_address,
@@ -305,23 +309,26 @@ class BidbondsController extends Controller
 
     public function sendEmail($bidbond)
     {
+        $numberToWords = new NumberToWords();
+        $numberTransformer = $numberToWords->getNumberTransformer('en');
+
         $pdf = PDF::loadView('bidbond_templates.' . $bidbond->template->unique_id, [
             'todays_date'=> now()->format('jS, F Y'),
             'counter_party_name' => $bidbond->tender->counterparty->name,
             'counter_party_postal_address' => $bidbond->tender->counterparty->postal_address,
             'tender_addressee' => $bidbond->tender->addressee,
-            'tender_effective_date' => $bidbond->tender->effective_date,
+            'tender_effective_date' => $bidbond->tender->effective_date->format('Y-m-d'),
             'tender_expiry_date' => $bidbond->tender->expiry(),
-            'tender_number' => $bidbond->tender->unique_id,
-            'tender_amount_number' => $bidbond->total,
-            'tender_amount_words' => $bidbond->total,
+            'tender_number' => $bidbond->tender->number,
+            'tender_amount_number' => round($bidbond->tender->amount, 2),
+            'tender_amount_words' => $numberTransformer->toWords($bidbond->tender->amount),
             'tender_purpose' => $bidbond->tender->purpose,
             'company_name' => $bidbond->tender->company->name,
             'company_postal_address' => $bidbond->tender->company->postal_address,
             'bidbond_reference' => $bidbond->unique_id
         ])->save(public_path('requests') . '/' . $bidbond->unique_id . '.pdf');
 
-        // Mail::to('skanake@barakacredit.co.ke')->send(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
+        Mail::to('skanake@barakacredit.co.ke')->send(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
     }
 
     /**

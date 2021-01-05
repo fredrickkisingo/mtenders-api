@@ -7,11 +7,18 @@ use Illuminate\Http\Request;
 use App\Models\Company;
 use App\Models\Tender;
 use App\Models\Counterparty;
-use App\Models\PerformancebondPricing;
+use App\Models\BidbondPricing;
 use App\Models\Setting;
-use App\Models\Performancebond;
+use App\Models\Bidbond;
 use App\Models\BondTemplate;
 use App\Payment;
+use Illuminate\Support\Str;
+use Futurefast\Tradesk\SMS;
+use File;
+use PDF;
+use Mail;
+use App\Mail\BidbondRequested;
+use NumberToWords\NumberToWords;
 
 class PerformancebondsController extends Controller
 {
@@ -188,20 +195,23 @@ class PerformancebondsController extends Controller
             return 0;
         }
 
+        $numberToWords = new NumberToWords();
+        $numberTransformer = $numberToWords->getNumberTransformer('en');
+
         return view('performancebond_templates.' . $performancebond->template->unique_id)->with([
             'todays_date'=> now()->format('jS, F Y'),
-            'counter_party_name' => $performancebond->tender->counterparty->name,
-            'counter_party_postal_address' => $performancebond->tender->counterparty->postal_address,
-            'tender_addressee' => $performancebond->tender->addressee,
-            'tender_effective_date' => $performancebond->tender->effective_date,
-            'tender_expiry_date' => $performancebond->tender->expiry(),
-            'tender_number' => $performancebond->tender->unique_id,
-            'tender_amount_number' => $performancebond->total,
-            'tender_amount_words' => $performancebond->total,
-            'tender_purpose' => $performancebond->tender->purpose,
-            'company_name' => $performancebond->tender->company->name,
-            'company_postal_address' => $performancebond->tender->company->postal_address,
-            'bidbond_reference' => $performancebond->unique_id
+            'counter_party_name' => $bidbond->tender->counterparty->name,
+            'counter_party_postal_address' => $bidbond->tender->counterparty->postal_address,
+            'tender_addressee' => $bidbond->tender->addressee,
+            'tender_effective_date' => $bidbond->tender->effective_date->format('Y-m-d'),
+            'tender_expiry_date' => $bidbond->tender->expiry(),
+            'tender_number' => $bidbond->tender->number,
+            'tender_amount_number' => round($bidbond->tender->amount, 2),
+            'tender_amount_words' => $numberTransformer->toWords($bidbond->tender->amount),
+            'tender_purpose' => $bidbond->tender->purpose,
+            'company_name' => $bidbond->tender->company->name,
+            'company_postal_address' => $bidbond->tender->company->postal_address,
+            'bidbond_reference' => $bidbond->unique_id
         ]);
     }
 
