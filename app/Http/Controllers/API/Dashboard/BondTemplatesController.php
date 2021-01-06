@@ -94,7 +94,7 @@ class BondTemplatesController extends Controller
      */
     public function edit(BondTemplate $bond_template)
     {
-        $this->authorize('update', BondTemplate::class);
+        $this->authorize('update', $bond_template);
 
         return $bond_template;
     }
@@ -106,9 +106,21 @@ class BondTemplatesController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, BondTemplate $bond_template)
     {
-        //
+        $this->authorize('update', $bond_template);
+
+        $request->validate([
+			'name' => 'required',
+            'content' => 'required',
+            'type' => 'required'
+		]);
+
+		$bond_template->update($request->all());
+
+		$this->generateTemplate($request->content, $bond_template->unique_id, $bond_template->type);
+
+		return 1;
     }
 
     /**
@@ -117,8 +129,10 @@ class BondTemplatesController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function destroy(BondTemplate $bond_template)
     {
-        //
+        $bond_template->delete();
+
+        return 1;
     }
 }

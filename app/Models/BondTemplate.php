@@ -10,7 +10,7 @@ class BondTemplate extends Model
     use GeneratesUniqueId;
 
     protected $fillable = [
-        'name', 'type'
+        'name', 'type', 'content'
     ];
 
     const PARAMS = [
@@ -39,6 +39,7 @@ class BondTemplate extends Model
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'content' => $this->content
         ];
     }
 }
