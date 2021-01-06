@@ -209,14 +209,14 @@ class BidbondsController extends Controller
         $numberTransformer = $numberToWords->getNumberTransformer('en');
 
         return view('bidbond_templates.' . $bidbond->template->unique_id)->with([
-            'todays_date'=> now()->format('jS, F Y'),
+            'todays_date'=> now()->format('jS F Y'),
             'counter_party_name' => $bidbond->tender->counterparty->name,
             'counter_party_postal_address' => $bidbond->tender->counterparty->postal_address,
             'tender_addressee' => $bidbond->tender->addressee,
-            'tender_effective_date' => $bidbond->tender->effective_date->format('Y-m-d'),
+            'tender_effective_date' => $bidbond->tender->effective_date->format('jS F Y'),
             'tender_expiry_date' => $bidbond->tender->expiry(),
             'tender_number' => $bidbond->tender->number,
-            'tender_amount_number' => round($bidbond->tender->amount, 2),
+            'tender_amount_number' => number_format(round($bidbond->tender->amount, 2)),
             'tender_amount_words' => $numberTransformer->toWords($bidbond->tender->amount),
             'tender_purpose' => $bidbond->tender->purpose,
             'company_name' => $bidbond->tender->company->name,
@@ -313,11 +313,11 @@ class BidbondsController extends Controller
         $numberTransformer = $numberToWords->getNumberTransformer('en');
 
         $pdf = PDF::loadView('bidbond_templates.' . $bidbond->template->unique_id, [
-            'todays_date'=> now()->format('jS, F Y'),
+            'todays_date'=> now()->format('jS F Y'),
             'counter_party_name' => $bidbond->tender->counterparty->name,
             'counter_party_postal_address' => $bidbond->tender->counterparty->postal_address,
             'tender_addressee' => $bidbond->tender->addressee,
-            'tender_effective_date' => $bidbond->tender->effective_date->format('Y-m-d'),
+            'tender_effective_date' => $bidbond->tender->effective_date->format('jS F Y'),
             'tender_expiry_date' => $bidbond->tender->expiry(),
             'tender_number' => $bidbond->tender->number,
             'tender_amount_number' => round($bidbond->tender->amount, 2),
@@ -329,6 +329,7 @@ class BidbondsController extends Controller
         ])->save(public_path('requests') . '/' . $bidbond->unique_id . '.pdf');
 
         Mail::to('skanake@barakacredit.co.ke')->send(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
+        Mail::to('fjebii@barakacredit.co.ke')->send(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
     }
 
     /**
