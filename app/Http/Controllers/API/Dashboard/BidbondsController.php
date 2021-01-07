@@ -82,7 +82,7 @@ class BidbondsController extends Controller
             return abort(422, 'The selected amount is out of scope. Try another amount.');
         }
 
-        $excise_charge = 0.2 * $bid_bond_charge;
+        $excise_charge = ceil(0.2 * $bid_bond_charge);
 
         $indemnity_cost = Setting::where('option', 'indemnity_cost')->first()->value;
 
@@ -168,7 +168,7 @@ class BidbondsController extends Controller
         ]);
 
         $bid_bond_charge = self::calculateBidBondCharge($request->amount, auth()->guard('api')->user()->role_id);
-        $excise_charge = 0.2 * $bid_bond_charge;
+        $excise_charge = ceil(0.2 * $bid_bond_charge);
         $indemnity_cost = Setting::where('option', 'indemnity_cost')->first()->value;
 
         $pricing = [
