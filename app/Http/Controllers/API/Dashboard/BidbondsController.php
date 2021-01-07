@@ -144,7 +144,11 @@ class BidbondsController extends Controller
             ->first();
 
         if ($pricing) {
-            return (float) $pricing->cost;
+            if ($pricing->charge_type == 'fixed') {
+                return (float) $pricing->cost;
+            }
+            
+            return (float) round($pricing->cost * $amount / 100); 
         }
 
         return null;
