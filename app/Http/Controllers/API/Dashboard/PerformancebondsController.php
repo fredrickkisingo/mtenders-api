@@ -158,14 +158,10 @@ class PerformancebondsController extends Controller
         ]);
 
         $bid_bond_charge = self::calculatePerformancebondCharge($request->amount, auth()->guard('api')->user()->role_id);
-        $excise_charge = ceil(0.2 * $bid_bond_charge);
-        $indemnity_cost = Setting::where('option', 'indemnity_cost')->first()->value;
 
         $pricing = [
             'bid_bond_charge' => $bid_bond_charge,
-            'excise_duty' => $excise_charge,
-            'indemnity_cost' => $indemnity_cost,
-            'total' => $bid_bond_charge + $excise_charge + $indemnity_cost
+            'total' => $bid_bond_charge
         ];
 
         return $pricing;

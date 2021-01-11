@@ -80,9 +80,7 @@ class QuotesController extends Controller
         $quote = Quote::create($data);
 
         $dat['total'] = ceil($pricing['total']);
-        $dat['excise_duty'] = $pricing['excise_duty'];
         $dat['performancebond_charge'] = (int)ceil($pricing['performancebond_charge']);
-        $dat['indemnity_cost'] = $pricing['indemnity_cost'];
         $dat['status'] = ceil($pricing['performancebond_charge']) > 1;
 
         if($dat['status']) {
@@ -112,9 +110,7 @@ class QuotesController extends Controller
         $quote = Quote::create($data);
 
         $dat['total'] = ceil($pricing['total']);
-        $dat['excise_duty'] = $pricing['excise_duty'];
         $dat['bid_bond_charge'] = (int)ceil($pricing['bid_bond_charge']);
-        $dat['indemnity_cost'] = $pricing['indemnity_cost'];
         $dat['status'] = ceil($pricing['bid_bond_charge']) > 1;
 
         if($dat['status']) {
@@ -141,14 +137,10 @@ class QuotesController extends Controller
     private function calculatePerformancePrice($data)
     {
         $performancebond_charge = $this->getPerformancePricing($data);
-        $excise_charge = 0.2 * $performancebond_charge;
-        $indemnity_cost = Setting::where('option', 'indemnity_cost')->first()->value;
 
         $pricing = [
             'performancebond_charge' => $performancebond_charge,
-            'excise_duty' => $excise_charge,
-            'indemnity_cost' => $indemnity_cost,
-            'total' => $performancebond_charge + $excise_charge + $indemnity_cost
+            'total' => $performancebond_charge
         ];
 
         return $pricing;
@@ -157,14 +149,10 @@ class QuotesController extends Controller
     private function calculatePrice($data)
     {
         $bid_bond_charge = $this->getPricing($data);
-        $excise_charge = 0.2 * $bid_bond_charge;
-        $indemnity_cost = Setting::where('option', 'indemnity_cost')->first()->value;
 
         $pricing = [
             'bid_bond_charge' => $bid_bond_charge,
-            'excise_duty' => $excise_charge,
-            'indemnity_cost' => $indemnity_cost,
-            'total' => $bid_bond_charge + $excise_charge + $indemnity_cost
+            'total' => $bid_bond_charge
         ];
 
         return $pricing;
