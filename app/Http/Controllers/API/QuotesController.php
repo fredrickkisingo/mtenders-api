@@ -83,8 +83,11 @@ class QuotesController extends Controller
         $dat['excise_duty'] = $pricing['excise_duty'];
         $dat['performancebond_charge'] = (int)ceil($pricing['performancebond_charge']);
         $dat['indemnity_cost'] = $pricing['indemnity_cost'];
+        $dat['status'] = ceil($pricing['performancebond_charge']) > 1;
 
-        $this->sendQuote($quote);
+        if($dat['status']) {
+            $this->sendQuote($quote);
+        }
 
         return $dat;
     }
@@ -112,8 +115,11 @@ class QuotesController extends Controller
         $dat['excise_duty'] = $pricing['excise_duty'];
         $dat['bid_bond_charge'] = (int)ceil($pricing['bid_bond_charge']);
         $dat['indemnity_cost'] = $pricing['indemnity_cost'];
+        $dat['status'] = ceil($pricing['bid_bond_charge']) > 1;
 
-        $this->sendQuote($quote);
+        if($dat['status']) {
+            $this->sendQuote($quote);
+        }
 
         return $dat;
     }
@@ -170,9 +176,13 @@ class QuotesController extends Controller
             ->where('lower_bound', '<=', $data['amount'])
             ->where('upper_bound', '>=', $data['amount'])
             ->first();
-
+            
         if ($pricing) {
-            return $pricing->cost;
+            if ($pricing->charge_type == 'fixed') {
+                return (float) $pricing->cost;
+            }
+            
+            return (float) round($pricing->cost * $data['amount'] / 100); 
         }
 
         return null;
@@ -186,8 +196,12 @@ class QuotesController extends Controller
             ->first();
 
         if ($pricing) {
-            return $pricing->cost;
-        }
+            if ($pricing->charge_type == 'fixed') {
+                return (float) $pricing->cost;
+            }
+            
+            return (float) round($pricing->cost * $data['amount'] / 100); 
+            }
 
         return null;
     }

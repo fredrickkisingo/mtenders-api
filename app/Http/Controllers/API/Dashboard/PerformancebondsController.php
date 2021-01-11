@@ -133,9 +133,13 @@ class PerformancebondsController extends Controller
             ->where('upper_bound', '>=', $amount)
             ->first();
 
-        if ($pricing) {
-            return (float) $pricing->cost;
-        }
+            if ($pricing) {
+                if ($pricing->charge_type == 'fixed') {
+                    return (float) $pricing->cost;
+                }
+                
+                return (float) round($pricing->cost * $amount / 100); 
+            }
 
         return null;
     }
@@ -154,7 +158,7 @@ class PerformancebondsController extends Controller
         ]);
 
         $bid_bond_charge = self::calculatePerformancebondCharge($request->amount, auth()->guard('api')->user()->role_id);
-        $excise_charge = 0.2 * $bid_bond_charge;
+        $excise_charge = ceil(0.2 * $bid_bond_charge);
         $indemnity_cost = Setting::where('option', 'indemnity_cost')->first()->value;
 
         $pricing = [

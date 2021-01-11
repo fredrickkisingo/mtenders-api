@@ -24,3 +24,8 @@ Route::post('/mobile/trx-status/confirmation/callback', 'MPESAController@trxStat
 Route::get('register-urls', 'MPESAController@registerURL');
 
 
+Route::get('/mail', function() {
+    $token = '12345678';
+
+    return new App\Mail\PasswordReset($token);
+});
