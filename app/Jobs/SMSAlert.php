@@ -34,8 +34,8 @@ class SMSAlert implements ShouldQueue
     public function handle()
     {
         $sms = SMS::config([
-            'app_key' => '5fd8d260b4118',
-            'app_secret' => 'D@t@2018#1234'
+            'app_key' => env('TRADESK_APP_KEY', ''),
+            'app_secret' => env('TRADESK_APP_SECRET', '')
         ]);
     
         $sms->to($this->phone_number)->message($this->message)->send();
