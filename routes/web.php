@@ -25,7 +25,5 @@ Route::get('register-urls', 'MPESAController@registerURL');
 
 
 Route::get('/mail', function() {
-    $token = '12345678';
-
-    return new App\Mail\PasswordReset($token);
+    dispatch(new \App\Jobs\SMSAlert('0714995379', "Your bidbond request has been received. We will notify you once it is ready for download."));
 });

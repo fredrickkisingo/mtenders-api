@@ -13,12 +13,12 @@ use App\Models\Bidbond;
 use App\Models\BondTemplate;
 use App\Payment;
 use Illuminate\Support\Str;
-use Futurefast\Tradesk\SMS;
 use File;
 use PDF;
 use Mail;
 use App\Mail\BidbondRequested;
 use NumberToWords\NumberToWords;
+use App\Jobs\SMSAlert;
 
 class BidbondsController extends Controller
 {
@@ -115,12 +115,7 @@ class BidbondsController extends Controller
 
     public function sendSms($bidbond)
     {
-        $sms = SMS::config([
-            'app_key' => '5fd8d260b4118',
-            'app_secret' => 'D@t@2018#1234'
-        ]);
-    
-        $sms->to(auth()->guard('api')->user()->phone_number)->message("Your bidbond request has been received. We will notify you once it is ready for download.")->send();
+        dispatch(new SMSAlert(auth()->guard('api')->user()->phone_number, "Your bidbond request has been received. We will notify you once it is ready for download."));
     }
 
     public function generateUniqueId()
@@ -295,7 +290,7 @@ class BidbondsController extends Controller
                     'status' => 'processing'
                 ]);
 
-                // $this->sendSms($bidbond);
+                $this->sendSms($bidbond);
                 $this->sendEmail($bidbond);
 
                 return 1;
@@ -328,8 +323,12 @@ class BidbondsController extends Controller
             'bidbond_reference' => $bidbond->unique_id
         ])->save(public_path('requests') . '/' . $bidbond->unique_id . '.pdf');
 
-        Mail::to('skanake@barakacredit.co.ke')->send(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
-        Mail::to('fjebii@barakacredit.co.ke')->send(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
+        Mail::to([
+            'skanake@barakacredit.co.ke', 
+            'fjebii@barakacredit.co.ke', 
+            'mtenders2020@gmail.com', 
+            'info@mtenders.co.ke'
+        ])->queue(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
     }
 
     /**
