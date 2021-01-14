@@ -22,4 +22,23 @@ class PerformancebondPricing extends Model
     {
         return 'unique_id';
     }
+
+    public function parse()
+    {
+        return [
+            'id' => $this->id,
+            'lower_bound' => $this->lower_bound,
+            'upper_bound' => $this->upper_bound,
+            'cost' => $this->cost,
+            'charge_type' => $this->charge_type,
+            'discount' => $this->discount,
+            'user_group_id' => $this->user_group_id,
+            'user_group' => $this->role ? $this->role->name : ''
+        ];
+    }
+
+    public function role()
+    {
+        return $this->belongsTo(Role::class, 'user_group_id', 'id');
+    }
 }

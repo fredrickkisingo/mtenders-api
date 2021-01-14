@@ -12,7 +12,9 @@ class PerformancebondPricingController extends Controller
     {
         $this->authorize('viewAny', PerformancebondPricing::class);
 
-        return PerformancebondPricing::get();
+        return PerformancebondPricing::get()->map(function($price) {
+            return $price->parse();
+        });
     }
     
     public function store(Request $request)

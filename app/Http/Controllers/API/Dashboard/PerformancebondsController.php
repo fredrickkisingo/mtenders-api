@@ -7,21 +7,22 @@ use Illuminate\Http\Request;
 use App\Models\Company;
 use App\Models\Tender;
 use App\Models\Counterparty;
-use App\Models\BidbondPricing;
-use App\Models\Setting;
-use App\Models\Bidbond;
+use App\Models\Performancebond;
 use App\Models\BondTemplate;
 use App\Payment;
 use Illuminate\Support\Str;
-use Futurefast\Tradesk\SMS;
-use File;
-use PDF;
-use Mail;
-use App\Mail\BidbondRequested;
+use Illuminate\Support\Facades\File;
+use Barryvdh\DomPDF\Facade as PDF;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\PerformancebondRequested;
 use NumberToWords\NumberToWords;
+use App\Jobs\SMSAlert;
+use App\Traits\CalculatesPrice;
 
 class PerformancebondsController extends Controller
 {
+    use CalculatesPrice;
+
     /**
      * Display a listing of the resource.
      *
@@ -31,7 +32,7 @@ class PerformancebondsController extends Controller
     {
         $this->authorize('viewAny', Performancebond::class);
 
-        return Performancebond::filter()->select('performancebonds.id as bidbond_id', 'performancebonds.unique_id as bidbond_secret', 'tenders.addressee as tender_addressee', 'tenders.effective_date as tender_effective_date', 'tenders.period as tender_period', 'tenders.number as tender_number', 'tenders.amount as tender_amount', 'tenders.purpose as tender_purpose', 'counterparties.name as counterparty_name', 'companies.name as company_name', 'counterparties.postal_address as counter_party_postal_address', 'tenders.company_id as company_id', 'performancebonds.template_id as template_id', 'performancebonds.created_at as bidbond_created', 'performancebonds.charge as bidbond_charge', 'tenders.period as tender_period')
+        return Performancebond::filter()->select('performancebonds.id as performancebond_id', 'performancebonds.unique_id as performancebond_secret', 'tenders.addressee as tender_addressee', 'tenders.effective_date as tender_effective_date', 'tenders.period as tender_period', 'tenders.number as tender_number', 'tenders.amount as tender_amount', 'tenders.purpose as tender_purpose', 'counterparties.name as counterparty_name', 'companies.name as company_name', 'counterparties.postal_address as counter_party_postal_address', 'tenders.company_id as company_id', 'performancebonds.template_id as template_id', 'performancebonds.created_at as performancebond_created', 'performancebonds.charge as performancebond_charge', 'tenders.period as tender_period')
             ->join('tenders', 'tenders.id', '=', 'performancebonds.tender_id')
             ->join('counterparties', 'counterparties.id', '=', 'tenders.counterparty_id')
             ->join('companies', 'companies.id', '=', 'tenders.company_id')
@@ -76,17 +77,13 @@ class PerformancebondsController extends Controller
         ]);
 
         $data = $request->all();
-        $bid_bond_charge = self::calculatePerformancebondCharge($data['amount'], auth()->guard('api')->user()->role_id);
+        $performancebond_charge = $this->calculatePerformancebondCharge($data['amount'], auth()->guard('api')->user()->role_id, $request->period);
 
-        if (is_null($bid_bond_charge)) {
+        if (is_null($performancebond_charge)) {
             return abort(422, 'The selected amount is out of scope. Try another amount.');
         }
 
-        $excise_charge = 0.2 * $bid_bond_charge;
-
-        $indemnity_cost = Setting::where('option', 'indemnity_cost')->first()->value;
-
-        $total_charge = $bid_bond_charge + $excise_charge + $indemnity_cost;
+        $total_charge = $this->getPerformancebondPricing($data['amount'], auth()->guard('api')->user()->role_id, $request->period);
 
         $tender = Tender::create([
             'number' => $data['tender_number'], 
@@ -99,49 +96,34 @@ class PerformancebondsController extends Controller
             'counterparty_id' => $data['counterparty_id']
         ]);;
 
-        $bid_bond = Performancebond::create([
+        $performancebond = Performancebond::create([
             'tender_id' => $tender->id,
-            'charge' => $bid_bond_charge,
+            'charge' => $performancebond_charge,
             'template_id' => $data['template'],
             'created_by' => auth()->guard('api')->id(),
-            'excise_duty' => $excise_charge,
-            'indemnity_cost' => $indemnity_cost,
-            'total' => $total_charge,
+            'excise_duty' => 0,
+            'indemnity_cost' => $total_charge['cash_cover'],
+            'total' => $total_charge['total'],
             'unique_id' => $this->generateUniqueId()
         ]);
 
-        return $bid_bond;
+        return $performancebond;
+    }
+
+    public function sendSms()
+    {
+        dispatch(new SMSAlert(auth()->guard('api')->user()->phone_number, "Your performancebond request has been received. We will notify you once it is ready for download."));
     }
 
     public function generateUniqueId()
     {
         $id = Str::random(5);
 
-        if(Bidbond::where('unique_id', $id)->exists()) {
+        if(Performancebond::where('unique_id', $id)->exists()) {
             return $this->generateUniqueId();
         }
 
-        return 'P' . strtoupper($id);
-    }
-
-    public static function calculatePerformancebondCharge($amount, $group_id)
-    {
-        $role_id = $group_id == 0 ? 2 : $group_id;
-
-        $pricing = PerformancebondPricing::where('user_group_id', '=', $role_id)
-            ->where('lower_bound', '<=', $amount)
-            ->where('upper_bound', '>=', $amount)
-            ->first();
-
-            if ($pricing) {
-                if ($pricing->charge_type == 'fixed') {
-                    return (float) $pricing->cost;
-                }
-                
-                return (float) round($pricing->cost * $amount / 100); 
-            }
-
-        return null;
+        return 'B' . strtoupper($id);
     }
 
     public function templates()
@@ -154,17 +136,11 @@ class PerformancebondsController extends Controller
     public function getPricing(Request $request)
     {
         $request->validate([
-            'amount' => 'required'
+            'amount' => 'required',
+            'period' => 'required'
         ]);
 
-        $bid_bond_charge = self::calculatePerformancebondCharge($request->amount, auth()->guard('api')->user()->role_id);
-
-        $pricing = [
-            'bid_bond_charge' => $bid_bond_charge,
-            'total' => $bid_bond_charge
-        ];
-
-        return $pricing;
+        return $this->getPerformancebondPricing($request->amount, auth()->guard('api')->user()->role_id, $request->period);
     }
 
     /**
@@ -188,10 +164,10 @@ class PerformancebondsController extends Controller
 
     public function view($unique_id)
     {
-        $performance = Performancebond::where('unique_id', $unique_id)->firstOrFail();
-        $this->authorize('view', $performance);
+        $performancebond = Performancebond::where('unique_id', $unique_id)->firstOrFail();
+        $this->authorize('view', $performancebond);
 
-        if(! $performance->paid) {
+        if(! $performancebond->paid) {
             return 0;
         }
 
@@ -199,19 +175,19 @@ class PerformancebondsController extends Controller
         $numberTransformer = $numberToWords->getNumberTransformer('en');
 
         return view('performancebond_templates.' . $performancebond->template->unique_id)->with([
-            'todays_date'=> now()->format('jS, F Y'),
-            'counter_party_name' => $bidbond->tender->counterparty->name,
-            'counter_party_postal_address' => $bidbond->tender->counterparty->postal_address,
-            'tender_addressee' => $bidbond->tender->addressee,
-            'tender_effective_date' => $bidbond->tender->effective_date->format('Y-m-d'),
-            'tender_expiry_date' => $bidbond->tender->expiry(),
-            'tender_number' => $bidbond->tender->number,
-            'tender_amount_number' => round($bidbond->tender->amount, 2),
-            'tender_amount_words' => $numberTransformer->toWords($bidbond->tender->amount),
-            'tender_purpose' => $bidbond->tender->purpose,
-            'company_name' => $bidbond->tender->company->name,
-            'company_postal_address' => $bidbond->tender->company->postal_address,
-            'bidbond_reference' => $bidbond->unique_id
+            'todays_date'=> now()->format('jS F Y'),
+            'counter_party_name' => $performancebond->tender->counterparty->name,
+            'counter_party_postal_address' => $performancebond->tender->counterparty->postal_address,
+            'tender_addressee' => $performancebond->tender->addressee,
+            'tender_effective_date' => $performancebond->tender->effective_date->format('jS F Y'),
+            'tender_expiry_date' => $performancebond->tender->expiry(),
+            'tender_number' => $performancebond->tender->number,
+            'tender_amount_number' => number_format(round($performancebond->tender->amount, 2)),
+            'tender_amount_words' => $numberTransformer->toWords($performancebond->tender->amount),
+            'tender_purpose' => $performancebond->tender->purpose,
+            'company_name' => $performancebond->tender->company->name,
+            'company_postal_address' => $performancebond->tender->company->postal_address,
+            'performancebond_reference' => $performancebond->unique_id
         ]);
     }
 
@@ -264,8 +240,8 @@ class PerformancebondsController extends Controller
             'paid' => $performancebond->paid,
             'charge' => [
                 'partial' => $payment > 0 ? 1 : 0,
-                'total' => $performancebond->total - $payment,
-                'original' => $performancebond->total,
+                'total' => ceil($performancebond->total - $payment),
+                'original' => ceil($performancebond->total),
                 'paid' => $payment
             ]
         ];
@@ -285,6 +261,9 @@ class PerformancebondsController extends Controller
                     'status' => 'processing'
                 ]);
 
+                $this->sendSms($performancebond);
+                $this->sendEmail($performancebond);
+
                 return 1;
             } else {
                 return 2;
@@ -292,6 +271,35 @@ class PerformancebondsController extends Controller
         } else {
             return 0;
         }
+    }
+
+    public function sendEmail($performancebond)
+    {
+        $numberToWords = new NumberToWords();
+        $numberTransformer = $numberToWords->getNumberTransformer('en');
+
+        $pdf = PDF::loadView('performancebond_templates.' . $performancebond->template->unique_id, [
+            'todays_date'=> now()->format('jS F Y'),
+            'counter_party_name' => $performancebond->tender->counterparty->name,
+            'counter_party_postal_address' => $performancebond->tender->counterparty->postal_address,
+            'tender_addressee' => $performancebond->tender->addressee,
+            'tender_effective_date' => $performancebond->tender->effective_date->format('jS F Y'),
+            'tender_expiry_date' => $performancebond->tender->expiry(),
+            'tender_number' => $performancebond->tender->number,
+            'tender_amount_number' => round($performancebond->tender->amount, 2),
+            'tender_amount_words' => $numberTransformer->toWords($performancebond->tender->amount),
+            'tender_purpose' => $performancebond->tender->purpose,
+            'company_name' => $performancebond->tender->company->name,
+            'company_postal_address' => $performancebond->tender->company->postal_address,
+            'performancebond_reference' => $performancebond->unique_id
+        ])->save(public_path('requests') . '/' . $performancebond->unique_id . '.pdf');
+
+        Mail::to([
+            'skanake@barakacredit.co.ke', 
+            'fjebii@barakacredit.co.ke', 
+            'mtenders2020@gmail.com', 
+            'info@mtenders.co.ke'
+        ])->queue(new PerformancebondRequested($performancebond, public_path('requests') . '/' . $performancebond->unique_id . '.pdf'));
     }
 
     /**

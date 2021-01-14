@@ -8,15 +8,16 @@ use App\Models\Role;
 use App\Models\BidbondPricing;
 use App\Models\PerformancebondPricing;
 use App\Models\Quote;
-use App\Models\Setting;
 use App\Models\Counterparty;
 use App\Mail\BidbondQuote;
-use Mail;
-use Futurefast\Tradesk\SMS;
+use Illuminate\Support\Facades\Mail;
 use App\Jobs\SMSAlert;
+use App\Traits\CalculatesPrice;
 
 class QuotesController extends Controller
 {
+    use CalculatesPrice;
+
     /**
      * Display a listing of the resource.
      *
@@ -63,21 +64,12 @@ class QuotesController extends Controller
 
     private function performance($request)
     {
-        $bond_amount = $request->amount;
-   
-        $data = ['amount' => $bond_amount];
-
-        $role = Role::where('name', '=', 'customer')->first();
-
-        $data['group_id'] = is_null($role) ? 2 : $role->id;
-
-        $pricing = $this->calculatePerformancePrice($data);
+        $pricing = $this->getPerformancebondPricing($request->amount, 2, $request->period);
 
         $data = $request->all();
         $data['charge'] = ceil($pricing['total']);
-        $data['type'] = 'bidbond';
+        $data['type'] = 'performancebond';
         $data['counterparty_id'] = $request->counterparty;
-        $data['phone_number'] = $request->phone_number;
         $quote = Quote::create($data);
 
         $dat['total'] = ceil($pricing['total']);
@@ -93,21 +85,12 @@ class QuotesController extends Controller
 
     private function bidbond($request)
     {
-        $bond_amount = $request->amount;
-   
-        $data = ['amount' => $bond_amount];
-
-        $role = Role::where('name', '=', 'customer')->first();
-
-        $data['group_id'] = is_null($role) ? 2 : $role->id;
-
-        $pricing = $this->calculatePrice($data);
+        $pricing = $this->getBidbondPricing($request->amount, 2);
 
         $data = $request->all();
         $data['charge'] = ceil($pricing['total']);
-        $data['type'] = 'performance';
+        $data['type'] = 'bidbond';
         $data['counterparty_id'] = $request->counterparty;
-        $data['phone_number'] = $request->phone_number;
         $quote = Quote::create($data);
 
         $dat['total'] = ceil($pricing['total']);

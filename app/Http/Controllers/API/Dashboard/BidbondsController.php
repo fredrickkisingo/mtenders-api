@@ -7,21 +7,22 @@ use Illuminate\Http\Request;
 use App\Models\Company;
 use App\Models\Tender;
 use App\Models\Counterparty;
-use App\Models\BidbondPricing;
-use App\Models\Setting;
 use App\Models\Bidbond;
 use App\Models\BondTemplate;
 use App\Payment;
 use Illuminate\Support\Str;
-use File;
-use PDF;
-use Mail;
+use Illuminate\Support\Facades\File;
+use Barryvdh\DomPDF\Facade as PDF;
+use Illuminate\Support\Facades\Mail;
 use App\Mail\BidbondRequested;
 use NumberToWords\NumberToWords;
 use App\Jobs\SMSAlert;
+use App\Traits\CalculatesPrice;
 
 class BidbondsController extends Controller
 {
+    use CalculatesPrice;
+    
     /**
      * Display a listing of the resource.
      *
@@ -76,17 +77,13 @@ class BidbondsController extends Controller
         ]);
 
         $data = $request->all();
-        $bid_bond_charge = self::calculateBidBondCharge($data['amount'], auth()->guard('api')->user()->role_id);
+        $bid_bond_charge = $this->calculateBidBondCharge($data['amount'], auth()->guard('api')->user()->role_id);
 
         if (is_null($bid_bond_charge)) {
             return abort(422, 'The selected amount is out of scope. Try another amount.');
         }
 
-        $excise_charge = ceil(0.2 * $bid_bond_charge);
-
-        $indemnity_cost = Setting::where('option', 'indemnity_cost')->first()->value;
-
-        $total_charge = $bid_bond_charge + $excise_charge + $indemnity_cost;
+        $total_charge = $bid_bond_charge;
 
         $tender = Tender::create([
             'number' => $data['tender_number'], 
@@ -104,8 +101,8 @@ class BidbondsController extends Controller
             'charge' => $bid_bond_charge,
             'template_id' => $data['template'],
             'created_by' => auth()->guard('api')->id(),
-            'excise_duty' => $excise_charge,
-            'indemnity_cost' => $indemnity_cost,
+            'excise_duty' => 0,
+            'indemnity_cost' => 0,
             'total' => $total_charge,
             'unique_id' => $this->generateUniqueId()
         ]);
@@ -129,26 +126,6 @@ class BidbondsController extends Controller
         return 'B' . strtoupper($id);
     }
 
-    public static function calculateBidBondCharge($amount, $group_id)
-    {
-        $role_id = $group_id == 0 ? 2 : $group_id;
-        
-        $pricing = BidbondPricing::where('user_group_id', '=', $role_id)
-            ->where('lower_bound', '<=', $amount)
-            ->where('upper_bound', '>=', $amount)
-            ->first();
-
-        if ($pricing) {
-            if ($pricing->charge_type == 'fixed') {
-                return (float) $pricing->cost;
-            }
-            
-            return (float) round($pricing->cost * $amount / 100); 
-        }
-
-        return null;
-    }
-
     public function templates()
     {
         return BondTemplate::where('type', 'bidbond')->map(function($template) {
@@ -162,14 +139,7 @@ class BidbondsController extends Controller
             'amount' => 'required'
         ]);
 
-        $bid_bond_charge = self::calculateBidBondCharge($request->amount, auth()->guard('api')->user()->role_id);
-
-        $pricing = [
-            'bid_bond_charge' => $bid_bond_charge,
-            'total' => $bid_bond_charge
-        ];
-
-        return $pricing;
+        return $this->getBidbondPricing($request->amount, auth()->guard('api')->user()->role_id);
     }
 
     /**
