@@ -47,11 +47,11 @@ class BidbondPricingController extends Controller
 			'lower_bound' => 'required',
 			'upper_bound' => 'required',
 			'cost' => 'required',
-			'charge_type' => 'required',
-			'discount' => 'required'
+			'charge_type' => 'required'
         ]);
 
         $data = $request->all();
+        $data['discount'] = 0;
 
 		return BidbondPricing::create($data);
     }
@@ -96,7 +96,6 @@ class BidbondPricingController extends Controller
 			'upper_bound' => 'required',
 			'cost' => 'required',
 			'charge_type' => 'required',
-			'discount' => 'required'
         ]);
 
         $pricing->update($request->all());

@@ -27,10 +27,10 @@ class PerformancebondPricingController extends Controller
 			'upper_bound' => 'required',
 			'cost' => 'required',
 			'charge_type' => 'required',
-			'discount' => 'required'
         ]);
 
         $data = $request->all();
+        $data['discount'] = 0;
 
 		return PerformancebondPricing::create($data);
     }
@@ -46,7 +46,6 @@ class PerformancebondPricingController extends Controller
 			'upper_bound' => 'required',
 			'cost' => 'required',
 			'charge_type' => 'required',
-			'discount' => 'required'
         ]);
 
         $pricing->update($request->all());

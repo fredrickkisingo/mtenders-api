@@ -75,6 +75,7 @@ class QuotesController extends Controller
         $dat['total'] = ceil($pricing['total']);
         $dat['performancebond_charge'] = (int)ceil($pricing['performancebond_charge']);
         $dat['status'] = ceil($pricing['performancebond_charge']) > 1;
+        $dat['cash_cover'] = ceil($pricing['cash_cover']);
 
         if($dat['status']) {
             $this->sendQuote($quote);
