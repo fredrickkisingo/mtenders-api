@@ -5,8 +5,8 @@ namespace App\Http\Controllers\API\Dashboard;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Company;
-use File;
-use Response;
+use Illuminate\Support\Facades\File;
+use Illuminate\Http\Response;
 
 class CompaniesController extends Controller
 {
@@ -141,8 +141,12 @@ class CompaniesController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function destroy(Company $company)
     {
-        //
+        $this->authorize('delete', $company);
+
+        $company->delete();
+
+        return 1;
     }
 }
