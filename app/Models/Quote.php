@@ -33,4 +33,13 @@ class Quote extends Model
             'phone_number' => $this->phone_number
         ];
     }
+
+    public function scopeFilter($query)
+    {
+        if(! auth()->user()->is_admin) {
+            return $query->where('email', auth()->user()->email);
+        }
+
+        return $query;
+    }
 }

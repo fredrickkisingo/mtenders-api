@@ -20,7 +20,7 @@ class QuotesController extends Controller
     {
         $this->authorize('viewAny', Quote::class);
 
-        return Quote::get()->map(function($quote) {
+        return Quote::filter()->get()->map(function($quote) {
             return $quote->parse();
         });
     }
