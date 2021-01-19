@@ -46,7 +46,7 @@ trait CalculatesPrice
         }
 
         $performancebond_charge = $performancebond_charge_per_quarter * $quarters;
-        $performancebonds = $performancebond_charge >= 15000 ? $performancebond_charge : 15000;
+        $performancebonds = $performancebond_charge > 0 ? $performancebond_charge >= 15000 ? $performancebond_charge : 15000 : null;
 
         $pricing = [
             'performancebond_charge' => $performancebonds,

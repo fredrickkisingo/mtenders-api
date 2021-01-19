@@ -64,7 +64,7 @@ class QuotesController extends Controller
 
     private function performance($request)
     {
-        $pricing = $this->getPerformancebondPricing($request->amount, 2, $request->period);
+        $pricing = $this->getPerformancebondPricing($request->amount, 2, $request->tenure);
 
         $data = $request->all();
         $data['charge'] = ceil($pricing['total']);

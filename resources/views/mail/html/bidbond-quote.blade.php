@@ -77,7 +77,8 @@
   <span style='color:#faa51d; font-weight:bold; font-size:15px;'>
   Kind Regards,<br>
   {{env('APP_NAME')}} Customer Experience Team, <br>
-
+    <br>
+    0795717522 / 0722169672
 
   <strong>Website: <i>{{ env('APP_NAME') }} </i></strong><br>
   
