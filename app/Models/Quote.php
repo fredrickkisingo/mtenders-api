@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Quote extends Model
 {
     protected $fillable = [
-        'email', 'tenure', 'amount', 'charge', 'counterparty_id', 'type', 'phone_number'
+        'email', 'tenure', 'amount', 'charge', 'counterparty_id', 'type', 'phone_number', 'performancebond_charge', 'cash_cover'
     ];
 
     protected $dates = [

@@ -25,5 +25,7 @@ Route::get('register-urls', 'MPESAController@registerURL');
 
 
 Route::get('/mail', function() {
-    dispatch(new \App\Jobs\SMSAlert('0714995379', "Your bidbond request has been received. We will notify you once it is ready for download."));
+    $quote = App\Models\Quote::find(22);
+
+    return new App\Mail\Quote($quote);
 });

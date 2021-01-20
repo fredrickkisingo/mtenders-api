@@ -7,7 +7,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-class BidbondQuote extends Mailable
+class Quote extends Mailable
 {
     use Queueable, SerializesModels;
 
@@ -30,6 +30,6 @@ class BidbondQuote extends Mailable
      */
     public function build()
     {
-        return $this->view('mail.html.bidbond-quote');
+        return $this->view('mail.html.quote');
     }
 }

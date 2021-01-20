@@ -9,7 +9,7 @@ use App\Models\BidbondPricing;
 use App\Models\PerformancebondPricing;
 use App\Models\Quote;
 use App\Models\Counterparty;
-use App\Mail\BidbondQuote;
+use App\Mail\Quote as MailQuote;
 use Illuminate\Support\Facades\Mail;
 use App\Jobs\SMSAlert;
 use App\Traits\CalculatesPrice;
@@ -70,6 +70,8 @@ class QuotesController extends Controller
         $data['charge'] = ceil($pricing['total']);
         $data['type'] = 'performancebond';
         $data['counterparty_id'] = $request->counterparty;
+        $data['performancebond_charge'] = $pricing['performancebond_charge'];
+        $data['cash_cover'] = $pricing['cash_cover'];
         $quote = Quote::create($data);
 
         $dat['total'] = ceil($pricing['total']);
@@ -107,7 +109,7 @@ class QuotesController extends Controller
 
     private function sendQuote($quote)
     {
-        Mail::to($quote->email)->queue(new BidbondQuote($quote));
+        Mail::to($quote->email)->queue(new MailQuote($quote));
 
         dispatch(new SMSAlert($quote->phone_number, "Your quote for KES $quote->amount is KES $quote->charge"));
 

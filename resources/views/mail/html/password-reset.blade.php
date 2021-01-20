@@ -57,7 +57,7 @@
         <p>Kind Regards,</p>
         <p>{{env('APP_NAME')}} Customer Experience Team</p>
         <p><strong>Website: <a href="{!! env('WEBAPP_URL') !!}" target="_blank">{{ env('APP_NAME') }} </a></strong><p>
-        <p>0795717522/0722169672</p>
+        <p>0795717522 / 0722169672</p>
       </span>
     </div>
   </div>
