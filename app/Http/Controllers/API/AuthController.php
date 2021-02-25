@@ -44,7 +44,8 @@ class AuthController extends Controller
             'username' => $request->email,
             'password' => $request->password,
             'grant_type' => 'password',
-            'scope' => '*'
+            'scope' => '*',
+            'code' => '',
         ]);
 
         $new_request->headers->set('Origin', '*');
