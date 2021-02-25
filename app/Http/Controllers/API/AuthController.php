@@ -39,8 +39,8 @@ class AuthController extends Controller
     	]);
 
     	$new_request = Request::create('oauth/token', 'POST', [
-            'client_id' => env('API_PASSPORT_CLIENT_ID'),
-            'client_secret' => env('API_PASSPORT_CLIENT_SECRET'),
+            'client_id' => 12,
+            'client_secret' => 'vqLscyOI0r9dUvR8dWP1MNYASMHP4GSDYNAhjFq4',
             'username' => $request->email,
             'password' => $request->password,
             'grant_type' => 'password',
