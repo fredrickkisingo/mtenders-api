@@ -43,10 +43,8 @@ class AuthController extends Controller
             'client_secret' => env('API_PASSPORT_CLIENT_SECRET'),
             'username' => $request->email,
             'password' => $request->password,
-            'grant_type' => 'authorization_code',
-            'redirect_uri' => 'https://mtenders.co.ke/callback',
-            'scope' => '*',
-            'code' => '',
+            'grant_type' => 'password',
+            'scope' => '*'
         ]);
 
         $new_request->headers->set('Origin', '*');
