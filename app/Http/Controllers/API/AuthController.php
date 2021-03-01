@@ -38,10 +38,6 @@ class AuthController extends Controller
     		'password' => 'required'
     	]);
 
-        return env('API_PASSPORT_CLIENT_ID');
-
-        dd(env('API_PASSPORT_CLIENT_ID'));
-
     	$new_request = Request::create('oauth/token', 'POST', [
             'client_id' => env('API_PASSPORT_CLIENT_ID'),
             'client_secret' => env('API_PASSPORT_CLIENT_SECRET'),
@@ -51,7 +47,7 @@ class AuthController extends Controller
             'scope' => '*'
         ]);
 
-        $new_request->headers->set('Origin', '*');
+        // $new_request->headers->set('Origin', '*');
 
         return app()->handle($new_request);
     }
