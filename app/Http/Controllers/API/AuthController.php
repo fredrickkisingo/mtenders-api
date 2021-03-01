@@ -39,8 +39,8 @@ class AuthController extends Controller
     	]);
 
     	$new_request = Request::create('oauth/token', 'POST', [
-            'client_id' => 2,
-            'client_secret' => 'bsgZBffpNhMNhUOEOoKXjTM7sycJqPc3DcBcQyzG',
+            'client_id' => 3,
+            'client_secret' => 'bGMsYSvrpPGL7BN9iRJY1OBzf5FzBEQU1LnvoJbj',
             'username' => $request->email,
             'password' => $request->password,
             'grant_type' => 'password',
