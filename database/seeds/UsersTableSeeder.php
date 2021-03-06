@@ -15,27 +15,15 @@ class UsersTableSeeder extends Seeder
     {
         User::create([
             'name' => 'admin user',
-            'email' => 'admin@mtenders.com',
-            'password' => Hash::make('password'),
+            'email' => 'superadmin@mtenders.com',
+            'password' => Hash::make('finnacle'),
             'id_number' => '29314419',
-            'phone_number' => '0714995379',
+            'phone_number' => '0718844831',
             'active' => 1,
             'phone_number_verified_at' => now(),
             'role_id' => 1,
             'active' => 1,
             'is_admin' => 1
-        ]);
-
-        User::create([
-            'name' => 'sam',
-            'email' => 'roksta21@gmail.com',
-            'password' => Hash::make('roksta'),
-            'id_number' => '29314419',
-            'phone_number' => '0714995379',
-            'active' => 1,
-            'phone_number_verified_at' => now(),
-            'active' => 1,
-            'is_admin' => 0
         ]);
     }
 }
