@@ -54,8 +54,6 @@
 
     <body>
         <div class="header">
-            <h3 class="text-center">BID SECURITY</h3>
-
             @yield('content')
         </div>
     </body>
