@@ -4,8 +4,8 @@ namespace App\Http\Controllers\API\Dashboard;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Auth;
-use Futurefast\Tradesk\SMS;
+use Illuminate\Support\Facades\Auth;
+use App\Jobs\SMSAlert;
 
 class ProfileController extends Controller
 {
@@ -36,7 +36,7 @@ class ProfileController extends Controller
             'otp' => 'required'
         ]);
 
-        $user = auth()->guard('api')->user();
+        $user = Auth::guard('api')->user();
 
         $code_exists = $user->codes()->where([
             'type' => 'phone_number',
@@ -94,12 +94,7 @@ class ProfileController extends Controller
 
     public function sendSms($code, $phone_number)
     {
-        $sms = SMS::config([
-            'app_key' => '5fd8d260b4118',
-            'app_secret' => 'D@t@2018#1234'
-        ]);
-    
-        $sms->to($phone_number)->message("Hello, your OTP is $code")->send();
+        dispatch(new SMSAlert($phone_number, "Hello, your OTP is $code"));
 
         return 1;
     }

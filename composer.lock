@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "15c9477964d3176e65ac728f7f277cc2",
+    "content-hash": "8a84b0eacdf9c37901b99fa2a61cbf31",
     "packages": [
         {
             "name": "asm89/stack-cors",
@@ -5088,16 +5088,16 @@
         },
         {
             "name": "tradesk/sms",
-            "version": "1.0.2",
+            "version": "2.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Tradesk/sms.git",
-                "reference": "50e2f6f2517a669fc37bdd962023efb51db2c78f"
+                "reference": "a194c80dd87d4ec905fd000fa747ef4e95717e16"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Tradesk/sms/zipball/50e2f6f2517a669fc37bdd962023efb51db2c78f",
-                "reference": "50e2f6f2517a669fc37bdd962023efb51db2c78f",
+                "url": "https://api.github.com/repos/Tradesk/sms/zipball/a194c80dd87d4ec905fd000fa747ef4e95717e16",
+                "reference": "a194c80dd87d4ec905fd000fa747ef4e95717e16",
                 "shasum": ""
             },
             "require": {
@@ -5109,7 +5109,7 @@
                     "helpers/helpers.php"
                 ],
                 "psr-4": {
-                    "Futurefast\\Tradesk\\": "src/"
+                    "FutureFast\\Tradesk\\": "src/"
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -5129,9 +5129,9 @@
             ],
             "support": {
                 "issues": "https://github.com/Tradesk/sms/issues",
-                "source": "https://github.com/Tradesk/sms/tree/1.0.2"
+                "source": "https://github.com/Tradesk/sms/tree/2.0.1"
             },
-            "time": "2020-12-15T15:17:12+00:00"
+            "time": "2021-03-05T13:43:31+00:00"
         },
         {
             "name": "vlucas/phpdotenv",

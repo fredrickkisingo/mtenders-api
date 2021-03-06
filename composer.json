@@ -19,7 +19,7 @@
         "laravel/passport": "^9.3",
         "laravel/tinker": "^2.0",
         "symfony/dom-crawler": "^5.1",
-        "tradesk/sms": "^1.0"
+        "tradesk/sms": "^2.0"
     },
     "require-dev": {
         "facade/ignition": "^2.0",
