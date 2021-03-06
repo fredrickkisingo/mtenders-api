@@ -45,6 +45,10 @@
                 text-align: center;
                 display: block;
             }
+            p {
+                margin-bottom: 5px;
+                font-size: 14px;
+            }
         </style>
     </head>
 
