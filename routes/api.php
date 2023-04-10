@@ -33,6 +33,8 @@ Route::group(['prefix' => 'v1', 'namespace' => 'API'], function() {
         Route::resource('users', 'UsersController');
 
         Route::resource('companies', 'CompaniesController');
+        Route::resource('banks', 'BanksController');
+
         Route::resource('company-directors', 'CompanyDirectorsController');
         Route::resource('company-attachments', 'CompanyAttachmentsController');
 

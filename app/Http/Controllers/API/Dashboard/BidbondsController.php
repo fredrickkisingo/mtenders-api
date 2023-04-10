@@ -10,6 +10,7 @@ use App\Models\Counterparty;
 use App\Models\Bidbond;
 use App\Models\BondTemplate;
 use App\Payment;
+use App\Bank;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\File;
 use Barryvdh\DomPDF\Facade as PDF;
@@ -50,6 +51,7 @@ class BidbondsController extends Controller
 
         return [
             'companies' => Company::filter()->get(['id', 'name']),
+            'banks'=> Bank::get(['unique_id', 'name']),
             'counterparties' => Counterparty::get(['id', 'name'])
         ];
     }
@@ -94,7 +96,7 @@ class BidbondsController extends Controller
             'period' => $data['period'], 
             'company_id' => $data['company_id'], 
             'counterparty_id' => $data['counterparty_id']
-        ]);;
+        ]);
 
         $bid_bond = Bidbond::create([
             'tender_id' => $tender->id,
@@ -102,11 +104,15 @@ class BidbondsController extends Controller
             'template_id' => $data['template'],
             'created_by' => auth()->guard('api')->id(),
             'excise_duty' => 0,
+            'bank_id' => $data['bank_id'],
+            'paid'=> 1,
             'indemnity_cost' => 0,
             'total' => $total_charge,
             'unique_id' => $this->generateUniqueId()
         ]);
 
+
+        //here send the email containing the template content
         return $bid_bond;
     }
 
@@ -253,8 +259,10 @@ class BidbondsController extends Controller
 
         $payment = Payment::where('account', $request->account);
 
-        if($payment->exists()) {
-            if($payment->get()->sum('amount') >= $bidbond->total) {
+
+        //commented out as the payment is not yet being received via mpesa as of the m
+        // if($payment->exists()) {
+            // if($payment->get()->sum('amount') >= $bidbond->total) {
                 $bidbond->update([
                     'paid' => 1,
                     'status' => 'processing'
@@ -264,12 +272,12 @@ class BidbondsController extends Controller
                 $this->sendEmail($bidbond);
 
                 return 1;
-            } else {
-                return 2;
-            }
-        } else {
-            return 0;
-        }
+            // } else {
+            //     return 2;
+            // }
+        // } else {
+        //     return 0;
+        // }
     }
 
     public function sendEmail($bidbond)
@@ -293,11 +301,19 @@ class BidbondsController extends Controller
             'bidbond_reference' => $bidbond->unique_id
         ])->save(public_path('requests') . '/' . $bidbond->unique_id . '.pdf');
 
+        // Mail::to([
+        //     'skanake@barakacredit.co.ke', 
+        //     'fjebii@barakacredit.co.ke', 
+        //     'mtenders2020@gmail.com', 
+        //     'info@mtenders.co.ke'
+        // ])->queue(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
+
+        //send this mail now to the bank 
+        
+        $bank_email= Bank::where('unique_id',$bidbond->bank_id)->value('email_address');
+       
         Mail::to([
-            'skanake@barakacredit.co.ke', 
-            'fjebii@barakacredit.co.ke', 
-            'mtenders2020@gmail.com', 
-            'info@mtenders.co.ke'
+            $bank_email
         ])->queue(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
     }
 
