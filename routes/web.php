@@ -17,6 +17,11 @@ Route::get('/', function () {
     return 'waiting';
 });
 
+Route::get('/web-waiting', function () {
+    return 'web waiting!';
+});
+
+
 Route::post('/mobile/c2b/confirmation/callback', 'MPESAController@c2bConfirmation');
 
 Route::post('/mobile/trx-status/confirmation/callback', 'MPESAController@trxStatusConfirmation');
