@@ -7,13 +7,13 @@ use App\Models\BidbondPricing;
 
 trait CalculatesPrice
 {
-    public function calculatePerformancebondCharge($amount, $group_id)
+    public function calculatePerformancebondCharge($amount, $group_id,$period)
     {
         $role_id = $group_id == 0 ? 2 : $group_id;
         
-        $pricing = PerformancebondPricing::where('user_group_id', '=', $role_id)
-            ->where('lower_bound', '<=', $amount)
+        $pricing = PerformancebondPricing::where('lower_bound', '<=', $amount)
             ->where('upper_bound', '>=', $amount)
+            ->where('timeline','=',$period)
             ->first();
 
         if ($pricing) {
@@ -29,6 +29,8 @@ trait CalculatesPrice
 
     public function getPerformancebondPricing($amount, $role_id, $period)
     {
+     
+
         $performancebond_charge_per_quarter = $this->calculatePerformancebondCharge($amount, $role_id, $period);
         $cash_cover = ceil($amount * 0.1);
 
@@ -57,13 +59,14 @@ trait CalculatesPrice
         return $pricing;
     }
 
-    public function calculateBidBondCharge($amount, $group_id)
+    public function calculateBidBondCharge($amount, $group_id,$timeline)
     {
         $role_id = $group_id == 0 ? 2 : $group_id;
         
         $pricing = BidbondPricing::where('user_group_id', '=', $role_id)
             ->where('lower_bound', '<=', $amount)
             ->where('upper_bound', '>=', $amount)
+            ->where('timeline', '=', $timeline)
             ->first();
 
         if ($pricing) {
@@ -77,9 +80,10 @@ trait CalculatesPrice
         return null;
     }
 
-    public function getBidbondPricing($amount, $group_id)
+    public function getBidbondPricing($amount, $group_id,$timeline)
     {
-        $bid_bond_charge = $this->calculateBidBondCharge($amount, $group_id);
+
+        $bid_bond_charge = $this->calculateBidBondCharge($amount, $group_id,$timeline);
 
         return [
             'bid_bond_charge' => $bid_bond_charge,
