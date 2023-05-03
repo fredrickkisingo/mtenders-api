@@ -27,7 +27,9 @@ class PerformancebondPricingController extends Controller
 			'upper_bound' => 'required',
 			'cost' => 'required',
 			'charge_type' => 'required',
+            'timeline'=>'required'
         ]);
+
 
         $data = $request->all();
         $data['discount'] = 0;
@@ -40,12 +42,13 @@ class PerformancebondPricingController extends Controller
         $pricing = PerformancebondPricing::findOrFail($id);
         $this->authorize('update', $pricing);
 
-        $request->validate([
+        $request->validate([                                                                                                                                              
             'user_group_id' => 'required',
 			'lower_bound' => 'required',
 			'upper_bound' => 'required',
 			'cost' => 'required',
 			'charge_type' => 'required',
+            'timeline'=>'required'
         ]);
 
         $pricing->update($request->all());

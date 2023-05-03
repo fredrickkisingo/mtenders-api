@@ -10,7 +10,7 @@ class PerformancebondPricing extends Model
     use GeneratesUniqueId;
 
     protected $fillable = [
-        'lower_bound', 'upper_bound', 'cost', 'charge_type', 'discount', 'user_group_id'
+        'lower_bound', 'upper_bound', 'cost', 'charge_type', 'discount', 'user_group_id','timeline'
     ];
 
     const TYPES = [
@@ -30,6 +30,7 @@ class PerformancebondPricing extends Model
             'lower_bound' => $this->lower_bound,
             'upper_bound' => $this->upper_bound,
             'cost' => $this->cost,
+            'timeline'=>$this->timeline,
             'charge_type' => $this->charge_type,
             'discount' => $this->discount,
             'user_group_id' => $this->user_group_id,

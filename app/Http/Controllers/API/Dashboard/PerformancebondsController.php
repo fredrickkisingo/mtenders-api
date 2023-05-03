@@ -18,10 +18,20 @@ use App\Mail\PerformancebondRequested;
 use NumberToWords\NumberToWords;
 use App\Jobs\SMSAlert;
 use App\Traits\CalculatesPrice;
+use App\Services\PaymentService;
+use Carbon\Carbon;
 
 class PerformancebondsController extends Controller
 {
     use CalculatesPrice;
+
+
+    protected $paymentService;
+
+    public function __construct(PaymentService $paymentService)
+    {
+        $this->paymentService = $paymentService;
+    }
 
     /**
      * Display a listing of the resource.
@@ -77,9 +87,11 @@ class PerformancebondsController extends Controller
         ]);
 
         $data = $request->all();
+
         $performancebond_charge = $this->calculatePerformancebondCharge($data['amount'], auth()->guard('api')->user()->role_id, $request->period);
 
         if (is_null($performancebond_charge)) {
+
             return abort(422, 'The selected amount is out of scope. Try another amount.');
         }
 
@@ -94,7 +106,7 @@ class PerformancebondsController extends Controller
             'period' => $data['period'], 
             'company_id' => $data['company_id'], 
             'counterparty_id' => $data['counterparty_id']
-        ]);;
+        ]);
 
         $performancebond = Performancebond::create([
             'tender_id' => $tender->id,
@@ -151,6 +163,7 @@ class PerformancebondsController extends Controller
      */
     public function show($unique_id)
     {
+
         $performancebond = Performancebond::where('unique_id', $unique_id)->firstOrFail();
         $this->authorize('view', $performancebond);
 
@@ -160,6 +173,7 @@ class PerformancebondsController extends Controller
             'status' => $performancebond->status,
             'document' => asset($performancebond->document)
         ];
+
     }
 
     public function view($unique_id)
@@ -234,15 +248,16 @@ class PerformancebondsController extends Controller
         $performancebond = Performancebond::where('unique_id', $request->secret)->first();
         $this->authorize('view', $performancebond);
 
-        $payment = Payment::where('account', $request->secret)->get()->sum('amount');
-
+        $payment = Payment::where('account', $request->secret)->where('status','paid')->get()->sum('amount');
+        $payment_info= Payment::where('account', $request->secret)->get();
         return [
             'paid' => $performancebond->paid,
             'charge' => [
                 'partial' => $payment > 0 ? 1 : 0,
                 'total' => ceil($performancebond->total - $payment),
                 'original' => ceil($performancebond->total),
-                'paid' => $payment
+                'paid' => $payment,
+                'payment_info'=>$payment_info
             ]
         ];
     }
@@ -255,7 +270,7 @@ class PerformancebondsController extends Controller
         $payment = Payment::where('account', $request->account);
 
         if($payment->exists()) {
-            if($payment->get()->sum('amount') >= $performancebond->total) {
+            if($payment->get()->sum('amount') >= $performancebond->total  && $payment['status'] == 'paid') {
                 $performancebond->update([
                     'paid' => 1,
                     'status' => 'processing'
@@ -300,6 +315,71 @@ class PerformancebondsController extends Controller
             'mtenders2020@gmail.com', 
             'info@mtenders.co.ke'
         ])->queue(new PerformancebondRequested($performancebond, public_path('requests') . '/' . $performancebond->unique_id . '.pdf'));
+    }
+
+    public function initiatePayment(Request $request){
+
+      
+        $phone_number= auth()->user()->phone_number;
+        
+        $unique_id = $request->unique_id;
+
+        if (substr($phone_number, 0, 2) == "07" || substr($phone_number, 0, 1) == "01") {
+            
+            $phone_number = "254" . substr($phone_number, 1);
+
+        } else {
+            $phone_number = $phone_number;
+        }
+
+
+       $response =  $this->paymentService->initiateStk($request->amount, $phone_number,$phone_number);
+
+       $response = json_decode($response);
+       $response = $response->result->response;
+
+       $response= json_decode($response,true);
+       \Log::info($response['MerchantRequestID']);
+
+
+       if (isset($response['MerchantRequestID'])) {
+        // make pending transaction
+        switch ($response['ResponseCode']) {
+            case 0:
+                
+                // transaction is pending
+                //carbon pass the time now
+                $date_time = Carbon::now();
+                $amount = $request->amount;
+
+                //create a payment record here and set status to pending
+                $payment = Payment::create([
+                    'transaction_id' => $response['MerchantRequestID'],
+                    'date_time' => $date_time,
+                    'amount' => $amount,
+                    'account' => $unique_id,
+                    'phone' => $phone_number,
+                    'status' => 'pending'
+                ]);
+
+
+                //record transaction for PCF whitelabel in order to tally for the 1 individual account
+
+
+            default:
+                break;
+        }
+    } else {
+        // if (config('app.debug')) {
+        //     throw new ErrorException($e->getMessage(), 1);
+        // }
+
+    }
+
+       
+       
+       return  $response;
+
     }
 
     /**

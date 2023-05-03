@@ -1,6 +1,9 @@
 <?php
 
-Route::group(['prefix' => 'v1', 'namespace' => 'API'], function() {
+    Route::group(['prefix' => 'v1', 'namespace' => 'API'], function() {
+    
+    Route::post('stk_callback', 'MpesaController@stkCallback');
+
     Route::post('register', 'AuthController@register')->middleware('guest');
     Route::post('login', 'AuthController@login')->middleware('guest');
     Route::post('logout', 'AuthController@logout')->middleware('auth:api');
@@ -50,6 +53,7 @@ Route::group(['prefix' => 'v1', 'namespace' => 'API'], function() {
         Route::resource('bidbonds', 'BidbondsController');
 
         Route::post('performancebonds/get-payment', 'PerformancebondsController@getPaymentInfo');
+        Route::post('performancebonds/makepayment', 'PerformancebondsController@initiatePayment');
         Route::post('performancebonds/confirm-payment', 'PerformancebondsController@confirmPayment');
         Route::post('performancebonds/getpricing', 'PerformancebondsController@getPricing');
         Route::post('performancebonds/templates', 'PerformancebondsController@templates');
@@ -57,7 +61,6 @@ Route::group(['prefix' => 'v1', 'namespace' => 'API'], function() {
         Route::get('performancebonds/{id}/document', 'PerformancebondsController@getDocument');
         Route::post('performancebonds/{id}/document', 'PerformancebondsController@uploadDocument');
         Route::resource('performancebonds', 'PerformancebondsController');
-
         Route::get('settings', 'SettingsController@show');
         Route::post('settings', 'SettingsController@update');
 

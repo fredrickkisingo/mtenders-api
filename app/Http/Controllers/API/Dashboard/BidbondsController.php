@@ -105,7 +105,6 @@ class BidbondsController extends Controller
             'created_by' => auth()->guard('api')->id(),
             'excise_duty' => 0,
             'bank_id' => $data['bank_id'],
-            'paid'=> 1,
             'indemnity_cost' => 0,
             'total' => $total_charge,
             'unique_id' => $this->generateUniqueId()
@@ -261,8 +260,8 @@ class BidbondsController extends Controller
 
 
         //commented out as the payment is not yet being received via mpesa as of the m
-        // if($payment->exists()) {
-            // if($payment->get()->sum('amount') >= $bidbond->total) {
+        if($payment->exists()) {
+            if($payment->get()->sum('amount') >= $bidbond->total) {
                 $bidbond->update([
                     'paid' => 1,
                     'status' => 'processing'
@@ -272,12 +271,12 @@ class BidbondsController extends Controller
                 $this->sendEmail($bidbond);
 
                 return 1;
-            // } else {
-            //     return 2;
-            // }
-        // } else {
-        //     return 0;
-        // }
+            } else {
+                return 2;
+            }
+        } else {
+            return 0;
+        }
     }
 
     public function sendEmail($bidbond)

@@ -12,6 +12,7 @@ class Payment extends Model
 				'amount',
 				'account',
 				'phone',
-				'payer'
+				'payer',
+				'status'
     ];
 }
