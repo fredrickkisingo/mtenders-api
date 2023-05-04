@@ -339,9 +339,6 @@ class PerformancebondsController extends Controller
        $response = $response->result->response;
 
        $response= json_decode($response,true);
-       \Log::info($response['MerchantRequestID']);
-
-
        if (isset($response['MerchantRequestID'])) {
         // make pending transaction
         switch ($response['ResponseCode']) {

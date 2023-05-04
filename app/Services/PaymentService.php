@@ -448,6 +448,7 @@ class PaymentService
             $url = $this->base_url.'/mpesa/stkpush/v1/processrequest';
             $response = $this->submit_stkrequest($url, $data,$stkconsumerkey,$stkconsumersecret);
     
+            \Log::info($response);
             if (isset($response)) {
 
                 return json_encode( $data = [

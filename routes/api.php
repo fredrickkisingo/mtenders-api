@@ -54,6 +54,8 @@
 
         Route::post('performancebonds/get-payment', 'PerformancebondsController@getPaymentInfo');
         Route::post('performancebonds/makepayment', 'PerformancebondsController@initiatePayment');
+        Route::post('bidbonds/makepayment', 'BidBondsController@initiatePayment');
+
         Route::post('performancebonds/confirm-payment', 'PerformancebondsController@confirmPayment');
         Route::post('performancebonds/getpricing', 'PerformancebondsController@getPricing');
         Route::post('performancebonds/templates', 'PerformancebondsController@templates');

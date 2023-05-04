@@ -59,14 +59,13 @@ trait CalculatesPrice
         return $pricing;
     }
 
-    public function calculateBidBondCharge($amount, $group_id,$timeline)
+    public function calculateBidBondCharge($amount, $group_id)
     {
         $role_id = $group_id == 0 ? 2 : $group_id;
         
         $pricing = BidbondPricing::where('user_group_id', '=', $role_id)
             ->where('lower_bound', '<=', $amount)
             ->where('upper_bound', '>=', $amount)
-            ->where('timeline', '=', $timeline)
             ->first();
 
         if ($pricing) {
@@ -80,10 +79,10 @@ trait CalculatesPrice
         return null;
     }
 
-    public function getBidbondPricing($amount, $group_id,$timeline)
+    public function getBidbondPricing($amount, $group_id)
     {
 
-        $bid_bond_charge = $this->calculateBidBondCharge($amount, $group_id,$timeline);
+        $bid_bond_charge = $this->calculateBidBondCharge($amount, $group_id);
 
         return [
             'bid_bond_charge' => $bid_bond_charge,
