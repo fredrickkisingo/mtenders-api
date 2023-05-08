@@ -56,6 +56,7 @@ class MPESAController extends Controller
         Log::info('STK Callback: ' . request()->ip());
         Log::info($response);
 
+        $merchant_request_id = $response['Body']['stkCallback']['MerchantRequestID'];
         $mpesa_transaction_id = $response['Body']['stkCallback']['CallbackMetadata']['Item'][1]['Value'];
         $merchant_transaction_id = $response['Body']['stkCallback']['CallbackMetadata']['Item'][4]['Value'];
         $date_time = Carbon::parse($response['Body']['stkCallback']['CallbackMetadata']['Item'][3]['Value']);
@@ -63,7 +64,7 @@ class MPESAController extends Controller
         $phone = $response['Body']['stkCallback']['CallbackMetadata']['Item'][4]['Value'];
         $payer = $response['Body']['stkCallback']['CallbackMetadata']['Item'][4]['Value'];
 
-        $exists = Payment::where('transaction_id', $mpesa_transaction_id)->count();
+        $exists = Payment::where('transaction_id', $merchant_request_id)->count();
 
         $existing_payment = Payment::where('transaction_id', $mpesa_transaction_id)->first();
         if ($exists == 0) {
@@ -82,7 +83,7 @@ class MPESAController extends Controller
 
                 //update the status to success
 
-                Payment::where('transaction_id',$mpesa_transaction_id)->update(['status'=>'paid']);
+                Payment::where('transaction_id',$merchant_request_id)->update(['status'=>'paid']);
 
                 Performancebond::where('unique_id',$existing_payment->account)->update(['paid'=> true]);
             }elseif($response['Body']['stkCallback']['ResultCode'] == 1032){
