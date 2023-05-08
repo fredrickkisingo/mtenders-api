@@ -1,4 +1,12 @@
 <?php
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Artisan;
+
+//route to do artisan call optimize clear
+Route::get('/clear', function() {
+    Artisan::call('optimize:clear');
+    return "Cleared!";
+});
 
     Route::group(['prefix' => 'v1', 'namespace' => 'API'], function() {
     
