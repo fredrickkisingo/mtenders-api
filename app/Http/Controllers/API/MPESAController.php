@@ -58,15 +58,15 @@ class MPESAController extends Controller
     
 
         $merchant_request_id = $response['Body']['stkCallback']['MerchantRequestID'];
-        \Log::info($merchant_request_id);
+        // \Log::info($merchant_request_id);
 
         if($response['Body']['stkCallback']['ResultCode'] == 0){
 
             //update the status to success
 
-            Payment::where('transaction_id',$merchant_request_id)->update(['status'=>'paid']);
+        Payment::where('transaction_id',$merchant_request_id)->update(['status'=>'paid']);
 
-            Performancebond::where('unique_id',$response['Body']['stkCallback']['CallbackMetadata']['Item'][4]['Value'])->update(['paid'=> true]);
+        Performancebond::where('unique_id',$response['Body']['stkCallback']['CallbackMetadata']['Item'][4]['Value'])->update(['paid'=> true]);
         $mpesa_transaction_id = $response['Body']['stkCallback']['CallbackMetadata']['Item'][1]['Value'];
         $merchant_transaction_id = $response['Body']['stkCallback']['CallbackMetadata']['Item'][4]['Value'];
         $date_time = Carbon::parse($response['Body']['stkCallback']['CallbackMetadata']['Item'][3]['Value']);
@@ -110,6 +110,14 @@ class MPESAController extends Controller
 
             //update the status to cancelled
             Payment::where('transaction_id',$merchant_request_id)->update(['status'=>'cancelled']);
+
+        }elseif($response['Body']['stkCallback']['ResultCode'] == 1037){
+
+            //update the status to cancelled
+            Payment::where('transaction_id',$merchant_request_id)->update(['status'=>'timed_out']);
+        }elseif($response['Body']['stkCallback']['ResultCode'] == 2001){
+
+            Payment::where('transaction_id',$merchant_request_id)->update(['status'=>'initiator_issue']);
 
         }
 

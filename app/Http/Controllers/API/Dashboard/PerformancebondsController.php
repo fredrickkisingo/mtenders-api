@@ -270,6 +270,8 @@ class PerformancebondsController extends Controller
         $payment = Payment::where('account', $request->account);
 
         if($payment->exists()) {
+            $payment_info= $payment->first();
+
             if($payment->get()->sum('amount') >= $performancebond->total  && $payment['status'] == 'paid') {
                 $performancebond->update([
                     'paid' => 1,
@@ -280,6 +282,13 @@ class PerformancebondsController extends Controller
                 $this->sendEmail($performancebond);
 
                 return 1;
+            }elseif($payment_info->status == 'cancelled'){
+                return 3;
+
+            }elseif( $payment_info->status == 'timed_out'){
+                return 4;
+            }elseif( $payment_info->status == 'timed_out' ){
+                return 5;
             } else {
                 return 2;
             }

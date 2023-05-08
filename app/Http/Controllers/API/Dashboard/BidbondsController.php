@@ -262,11 +262,11 @@ class BidbondsController extends Controller
 
     public function confirmPayment(Request $request)
     {
+
         $bidbond = Bidbond::where('unique_id', $request->account)->first();
         $this->authorize('update', $bidbond);
 
         $payment = Payment::where('account', $request->account);
-
 
 
         //commented out as the payment is not yet being received via mpesa as of the m
@@ -284,6 +284,13 @@ class BidbondsController extends Controller
                 $this->sendEmail($bidbond);
 
                 return 1;
+            }elseif($payment_info->status == 'cancelled'){
+                return 3;
+
+            }elseif( $payment_info->status == 'timed_out'){
+                return 4;
+            }elseif( $payment_info->status == 'timed_out' ){
+                return 5;
             } else {
                 return 2;
             }
