@@ -51,11 +51,14 @@ class MPESAController extends Controller
     }
     
     public function stkCallback(Request $request){
+        \Log::info($request->getContent());
+
         $response = json_decode($request->getContent(), true);
 
     
 
         $merchant_request_id = $response['Body']['stkCallback']['MerchantRequestID'];
+        \Log::info($merchant_request_id);
         $mpesa_transaction_id = $response['Body']['stkCallback']['CallbackMetadata']['Item'][1]['Value'];
         $merchant_transaction_id = $response['Body']['stkCallback']['CallbackMetadata']['Item'][4]['Value'];
         $date_time = Carbon::parse($response['Body']['stkCallback']['CallbackMetadata']['Item'][3]['Value']);
