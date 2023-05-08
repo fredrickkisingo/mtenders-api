@@ -53,8 +53,8 @@ class MPESAController extends Controller
     public function stkCallback(Request $request){
         $response = json_decode($request->getContent(), true);
 
-        // Log::info('STK Callback: ' . request()->ip());
-        // Log::info($response);
+        Log::info('STK Callback: ' . request()->ip());
+        Log::info($response);
 
         $mpesa_transaction_id = $response['Body']['stkCallback']['CallbackMetadata']['Item'][1]['Value'];
         $merchant_transaction_id = $response['Body']['stkCallback']['CallbackMetadata']['Item'][4]['Value'];
