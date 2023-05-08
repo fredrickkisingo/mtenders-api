@@ -2,7 +2,7 @@
 
     Route::group(['prefix' => 'v1', 'namespace' => 'API'], function() {
     
-    Route::post('stk_callback', 'MpesaController@stkCallback');
+    Route::post('stk_callback', 'MPESAController@stkCallback');
 
     Route::post('register', 'AuthController@register')->middleware('guest');
     Route::post('login', 'AuthController@login')->middleware('guest');
