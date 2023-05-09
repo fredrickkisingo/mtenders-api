@@ -423,7 +423,8 @@ class PaymentService
         $stkconsumersecret= $this->consumer_secret;
         $ref= "BondPayment";
         $desc= "BondPayment";
- 
+
+
         try{
             if (!is_numeric($amount) || $amount < 1 || !is_numeric($phone_number)) {
                 throw new \Exception("Invalid phone number.Please try again");

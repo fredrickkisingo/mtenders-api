@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Jobs\SMSAlert;
+use App\Models\User;
+use App\Notifications\SendEmailOtp;
 
 class ProfileController extends Controller
 {
@@ -85,7 +87,21 @@ class ProfileController extends Controller
             ]);
         }
 
-        $this->sendSms($code, $request->phone_number);
+        $details = [
+            'user_name' => $user->name,
+            'email'=>$user->email,
+            'code'=>$code
+        ];
+
+
+        //send an email for user to receive the otp
+        
+        
+        $user= User::where('email',$user->email)->first();
+        $user->notify(new SendEmailOtp($details, $user->email));
+
+        //commented out send sms as for now as we fix the sms issue
+        // $this->sendSms($code, $request->phone_number);
 
         return [
             'code' => ''

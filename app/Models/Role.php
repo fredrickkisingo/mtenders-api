@@ -10,6 +10,8 @@ class Role extends Model
         'name', 'description', 'permissions'
     ];
 
+    protected $table='roles';
+    
     const PERMISSIONS = [
         'users.view', 'users.store', 'users.update', 'users.destroy',
         'roles.view', 'roles.store', 'roles.update', 'roles.destroy',

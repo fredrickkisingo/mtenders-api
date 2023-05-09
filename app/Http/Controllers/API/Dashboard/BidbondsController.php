@@ -248,6 +248,7 @@ class BidbondsController extends Controller
         $this->authorize('view', $bidbond);
 
         $payment = Payment::where('account', $request->secret)->where('status','=','paid')->get()->sum('amount');
+        $payment_info= Payment::where('account', $request->secret)->get();
 
         return [
             'paid' => $bidbond->paid,
@@ -255,7 +256,9 @@ class BidbondsController extends Controller
                 'partial' => $payment > 0 ? 1 : 0,
                 'total' => ceil($bidbond->total - $payment),
                 'original' => ceil($bidbond->total),
-                'paid' => $payment
+                'paid' => $payment,
+                'payment_info'=>$payment_info
+
             ]
         ];
     }
@@ -265,9 +268,9 @@ class BidbondsController extends Controller
 
         $bidbond = Bidbond::where('unique_id', $request->account)->first();
         $this->authorize('update', $bidbond);
+        $merchant_request_id = $request->merchant_request_id;
 
-        $payment = Payment::where('account', $request->account);
-
+        $payment = Payment::where('account', $request->account)->where('transaction_id', $merchant_request_id);
 
         //commented out as the payment is not yet being received via mpesa as of the m
         if($payment->exists()) {
@@ -289,8 +292,6 @@ class BidbondsController extends Controller
 
             }elseif( $payment_info->status == 'timed_out'){
                 return 4;
-            }elseif( $payment_info->status == 'timed_out' ){
-                return 5;
             } else {
                 return 2;
             }

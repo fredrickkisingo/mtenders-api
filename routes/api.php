@@ -31,6 +31,13 @@ Route::get('/clear', function() {
 
         Route::post('profile', 'ProfileController@update');
 
+
+        Route::get('/agents/generate-code', 'ReferralController@generateCode');
+        Route::post('activate-user', 'UsersController@activateUser');
+        Route::post('suspend-user', 'UsersController@suspendUser');
+        Route::post('refer-user', 'ReferralController@joinUserReferal');
+
+        
         Route::resource('counterparties', 'CounterpartiesController');
 
         Route::resource('bidbond-pricing', 'BidbondPricingController');

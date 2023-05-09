@@ -81,4 +81,14 @@ class User extends Authenticatable
     {
         return $this->role_id != 0 ? $this->role->parse()['permissions'] : Role::find(2)->parse()['permissions'];
     }
+
+        public function hasRole($role)
+    {
+        return $this->roles()->where('name', $role)->exists();
+    }
+
+    public function roles()
+    {
+        return $this->belongsToMany(Role::class);
+    }
 }

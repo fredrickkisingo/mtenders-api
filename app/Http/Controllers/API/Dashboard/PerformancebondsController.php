@@ -246,6 +246,7 @@ class PerformancebondsController extends Controller
         ]);
 
         $performancebond = Performancebond::where('unique_id', $request->secret)->first();
+
         $this->authorize('view', $performancebond);
 
         $payment = Payment::where('account', $request->secret)->where('status','paid')->get()->sum('amount');
@@ -264,15 +265,22 @@ class PerformancebondsController extends Controller
 
     public function confirmPayment(Request $request)
     {
+
         $performancebond = Performancebond::where('unique_id', $request->account)->first();
         $this->authorize('update', $performancebond);
+        $merchant_request_id = $request->merchant_request_id;
 
-        $payment = Payment::where('account', $request->account);
+        \Log::info("merchant req id");
+
+        \Log::info($merchant_request_id);
+        $payment = Payment::where('account', $request->account)->where('transaction_id', $merchant_request_id);
 
         if($payment->exists()) {
             $payment_info= $payment->first();
 
-            if($payment->get()->sum('amount') >= $performancebond->total  && $payment['status'] == 'paid') {
+            \Log::info($payment_info->status);
+
+            if($payment->get()->sum('amount') >= $performancebond->total  && $payment_info->status == 'paid') {
                 $performancebond->update([
                     'paid' => 1,
                     'status' => 'processing'
@@ -284,16 +292,15 @@ class PerformancebondsController extends Controller
                 return 1;
             }elseif($payment_info->status == 'cancelled'){
                 return 3;
-
             }elseif( $payment_info->status == 'timed_out'){
                 return 4;
-            }elseif( $payment_info->status == 'timed_out' ){
-                return 5;
             } else {
                 return 2;
             }
         } else {
+
             return 0;
+             
         }
     }
 
