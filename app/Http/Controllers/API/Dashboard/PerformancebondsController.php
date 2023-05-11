@@ -270,15 +270,12 @@ class PerformancebondsController extends Controller
         $this->authorize('update', $performancebond);
         $merchant_request_id = $request->merchant_request_id;
 
-        \Log::info("merchant req id");
-
-        \Log::info($merchant_request_id);
+       
         $payment = Payment::where('account', $request->account)->where('transaction_id', $merchant_request_id);
 
         if($payment->exists()) {
             $payment_info= $payment->first();
 
-            \Log::info($payment_info->status);
 
             if($payment->get()->sum('amount') >= $performancebond->total  && $payment_info->status == 'paid') {
                 $performancebond->update([
@@ -336,7 +333,7 @@ class PerformancebondsController extends Controller
     public function initiatePayment(Request $request){
 
       
-        $phone_number= auth()->user()->phone_number;
+        $phone_number=  $request->phone_number;
         
         $unique_id = $request->unique_id;
 
@@ -344,7 +341,12 @@ class PerformancebondsController extends Controller
             
             $phone_number = "254" . substr($phone_number, 1);
 
+        }elseif(substr($phone_number,0,2) == "+2"){
+
+            $phone_number = str_replace(["+", " "], "", $phone_number);
+
         } else {
+
             $phone_number = $phone_number;
         }
 

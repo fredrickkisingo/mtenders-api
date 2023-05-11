@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'mpesa_env' => 'sandbox',
+    'mpesa_env' => 'production',
 
 
     'env' => env('MPESA_ENV', 'test'),

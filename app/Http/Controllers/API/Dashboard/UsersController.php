@@ -37,11 +37,9 @@ class UsersController extends Controller
         }else if(auth()->user()->role->name == "Agent" || auth()->user()->role->name == "agent"){
             //get the logged in user
             $agent = Agent::where('user_id', auth()->user()->id)->first();
-            \Log::info($agent);
 
             //get all the users under him
             $referrals = Referral::where('agent_id', $agent->id)->get();
-            \Log::info($referrals);
 
                     $users = [];
            foreach ($referrals as $referral) {

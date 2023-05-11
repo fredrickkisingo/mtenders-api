@@ -364,7 +364,7 @@ class BidbondsController extends Controller
     public function initiatePayment(Request $request){
 
         
-        $phone_number= auth()->user()->phone_number;
+        $phone_number=  $request->phone_number;
         
         $unique_id = $request->unique_id;
 
@@ -372,11 +372,17 @@ class BidbondsController extends Controller
             
             $phone_number = "254" . substr($phone_number, 1);
 
+        } elseif(substr($phone_number,0,2) == "+2"){
+
+            $phone_number = str_replace(["+", " "], "", $phone_number);
+
         } else {
+
             $phone_number = $phone_number;
         }
 
 
+        
        $response =  $this->paymentService->initiateStk($request->amount, $phone_number,$phone_number);
 
        $response = json_decode($response);

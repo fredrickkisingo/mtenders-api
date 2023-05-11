@@ -424,6 +424,11 @@ class PaymentService
         $ref= "BondPayment";
         $desc= "BondPayment";
 
+        \Log::info("shortcode".$stkshortcode);
+
+        \Log::info("consumer key".$stkconsumerkey);
+        \Log::info("consumer secret".$stkconsumersecret);
+        \Log::info("passkey".$stkpasskey);
 
         try{
             if (!is_numeric($amount) || $amount < 1 || !is_numeric($phone_number)) {
@@ -449,6 +454,7 @@ class PaymentService
             $url = $this->base_url.'/mpesa/stkpush/v1/processrequest';
             $response = $this->submit_stkrequest($url, $data,$stkconsumerkey,$stkconsumersecret);
     
+            \Log::info($response);
             if (isset($response)) {
 
                 return json_encode( $data = [
