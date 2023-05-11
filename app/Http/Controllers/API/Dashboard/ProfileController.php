@@ -98,10 +98,10 @@ class ProfileController extends Controller
         
         
         $user= User::where('email',$user->email)->first();
-        $user->notify(new SendEmailOtp($details, $user->email));
+        // $user->notify(new SendEmailOtp($details, $user->email));
 
         //commented out send sms as for now as we fix the sms issue
-        // $this->sendSms($code, $request->phone_number);
+        $this->sendSms($code, $request->phone_number);
 
         return [
             'code' => ''
