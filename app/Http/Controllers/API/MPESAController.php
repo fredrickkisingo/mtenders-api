@@ -51,7 +51,6 @@ class MPESAController extends Controller
     }
     
     public function stkCallback(Request $request){
-        \Log::info($request->getContent());
 
         $response = json_decode($request->getContent(), true);
 
@@ -76,7 +75,8 @@ class MPESAController extends Controller
 
         $exists = Payment::where('transaction_id', $merchant_request_id)->count();
 
-        $existing_payment = Payment::where('transaction_id', $mpesa_transaction_id)->first();
+        $existing_payment = Payment::where('transaction_id', $merchant_request_id)->first();
+       
 
         if ($exists == 0) {
             $payment = Payment::create([
