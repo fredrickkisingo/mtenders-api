@@ -68,7 +68,6 @@ class MPESAController extends Controller
         $existing_payment = Payment::where('transaction_id', $merchant_request_id)->first();
 
         \Log::info($existing_payment);
-        
         if ($exists == 0) {
             $payment = Payment::create([
                 'transaction_id' => $merchant_request_id,

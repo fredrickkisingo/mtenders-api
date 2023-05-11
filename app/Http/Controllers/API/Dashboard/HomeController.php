@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\API\Dashboard;
 
+use App\Agent;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Bidbond;
@@ -22,6 +23,19 @@ class HomeController extends Controller
 
     public function guestStats()
     {
+        if(auth()->user()->role->name == 'Agent'||auth()->user()->role->name == 'Agent' ){
+            return [
+                'stats' => [
+                    'bidbonds' => Bidbond::where('created_by', auth()->id())->count(),
+                    'performancebonds' => Performancebond::where('created_by', auth()->id())->count(),
+                    'companies' => Company::where('user_id', auth()->id())->count(),
+                ],
+                
+                'bidbonds' => $this->userBidbonds(),
+                'referal_code'=>Agent::where('user_id',auth()->id())->first()->referral_code,
+                'performancebonds' => $this->userPerformancebonds()
+            ];
+        }
         return [
             'stats' => [
                 'bidbonds' => Bidbond::where('created_by', auth()->id())->count(),
