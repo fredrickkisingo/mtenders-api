@@ -7,7 +7,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Jobs\SMSAlert;
 use App\Models\User;
+use GuzzleHttp\Client;
 use App\Notifications\SendEmailOtp;
+use Exception;
+use stdClass;
 
 class ProfileController extends Controller
 {
@@ -119,11 +122,122 @@ class ProfileController extends Controller
     {
         $user = auth()->guard('api')->user();
 
-        $user->update([
-            'id_number' => $id_number
-        ]);
 
-        return $user->getInfo();
+        //here call on the iprs api to check if the id number is valid
+        //if it is valid then proceed to save the id number
+        //if it is not valid then return a message to the user that the id number is not valid
+        $url = config("app.IPRS_URL") . "/databyid?number=" . $id_number;
+        $client = new Client();
+
+        try {
+  
+            $res = $client->get($url, [
+              'auth' => [
+                config('app.IPRS_KEY'),
+                config('app.IPRS_SECRET')
+              ]
+            ]);
+      
+             $response = json_decode($res->getBody()->getContents(), true);
+      
+
+
+            if ($response['valid']) {
+                $first_name= $response['first_name'];
+                $last_name= $response['other_name'];
+                $surname = $response['surname'];
+                $id_number = $response['id_number'];
+                //send a response to tell user if is valid or not then check the first name and last name against the names submitted 
+                //if they match then proceed to save the user details
+                //if they dont match then return a message to the user that the names dont match
+                // "name":"Fredrick","last_name":"Kisingo","surname":"Gakuo",
+                if(strtolower($first_name) == strtolower($user->name) && strtolower($last_name) == strtolower($user->last_name) && strtolower($surname) == strtolower($user->surname)){
+                    $user->update([
+                        'id_number' => $id_number
+                    ]);
+            
+                    return $user->getInfo();
+                }else{
+
+                    return response()->json(['error' => 'Your details do not match. Please use the correct ID number']);
+
+
+
+                }
+                
+
+
+            } else {
+                
+                return response()->json(['error' => 'Incorrect details.Please try again']);
+
+
+            }
+          } catch (Exception $e) {
+
+            $response = new stdClass();
+            $response->valid = false;
+            \Log::error($e->getMessage());
+            return response()->json(['error' => 'Your details do not match please use the correct id number']);
+
+          } catch (\Exception $e) {
+            $response = new stdClass();
+            $response->valid = false;
+            \Log::error($e->getMessage());
+            return response()->json(['error' => 'Your details do not match please use the correct id number']);
+
+        }
+
+      
+    }
+
+    public function iprs(Request $request){
+
+    }
+
+    public function individualresults(Request $request)
+
+    {
+        
+        $client = new Client();
+
+        $url = config("app.IPRS_URL") . "/databyid?number=" . $request->keyword;
+                
+        try {
+  
+            $res = $client->get($url, [
+              'auth' => [
+                config('app.IPRS_KEY'),
+                config('app.IPRS_SECRET')
+              ]
+            ]);
+      
+             $response = json_decode($res->getBody()->getContents(), true);
+      
+             \Log::info($response);
+            if ($response['valid']) {
+
+                //send a response to tell user if is valid or not then check the first name and last name against the names submitted 
+                //if they match then proceed to save the user details
+                //if they dont match then return a message to the user that the names dont match
+                
+                
+
+            } else {
+                return response()->json('Search Failed');
+            }
+          } catch (ClientException $e) {
+            $response = new stdClass();
+            $response->valid = false;
+            Log::error($e->getMessage());
+          } catch (\Exception $e) {
+            $response = new stdClass();
+            $response->valid = false;
+            Log::error($e->getMessage());
+      
+        }
+    
+
     }
 
     public function updatePassword(Request $request)

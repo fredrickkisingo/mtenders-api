@@ -41,6 +41,12 @@ return [
 
     'debug' => (bool) env('APP_DEBUG', false),
 
+    'IPRS_URL'=>env('IPRS_URL',false),
+    'IPRS_KEY'=>env('IPRS_KEY',false),
+    'IPRS_SECRET'=>env('IPRS_SECRET',false),
+
+    'API_PASSPORT_CLIENT_ID'=> env('API_PASSPORT_CLIENT_ID',false),
+    'API_PASSPORT_CLIENT_SECRET'=>env('API_PASSPORT_CLIENT_SECRET',false),
     /*
     |--------------------------------------------------------------------------
     | Application URL

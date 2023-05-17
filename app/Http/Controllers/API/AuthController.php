@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\API;
 
+use App\Agent;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
@@ -10,24 +11,44 @@ use DB;
 use Illuminate\Support\Str;
 use Mail;
 use App\Mail\PasswordReset;
-
+use App\Referral;
+use Illuminite\Support\Facades\Auth;
 class AuthController extends Controller
 {
     public function register(Request $request)
     {
         $request->validate([
-            'name' => 'required',
+            'first_name' => 'required',
+            'last_name'=>'required',
             'email' => 'required|unique:users',
             'password' => 'required'
         ]);
 
         $user = User::create([
-            'name' => $request->name,
+            'name' => $request->first_name,
+            'last_name'=>$request->last_name,
+            'surname'=>$request->surname,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'active' => 1
         ]);
 
+        //check if user has submitted a refferal code if so then add an upline in the referrals table
+
+        $referral_code= isset($request->referralcode)?$request->referral_code:'';
+
+        if(!empty($refferal_code)){
+            $agent_id = Agent::where('referral_code',$referral_code)->first();
+            if($agent_id){
+                
+                $new_referral = new Referral();
+                $new_referral->user_id = $user->id;
+                $new_referral->referral_code = $referral_code;
+                $new_referral->agent_id = $agent_id->id;
+                $new_referral->save();
+                
+            }
+        }
         return $this->login($request);
     }
 
@@ -36,20 +57,42 @@ class AuthController extends Controller
     	$request->validate([
     		'email' => 'required|email',
     		'password' => 'required'
+
     	]);
 
-    	$new_request = Request::create('oauth/token', 'POST', [
-            'client_id' => env('API_PASSPORT_CLIENT_ID'),
-            'client_secret' => env('API_PASSPORT_CLIENT_SECRET'),
-            'username' => $request->email,
-            'password' => $request->password,
-            'grant_type' => 'password',
-            'scope' => '*'
-        ]);
+        if(auth()->attempt((['email' => $request->email, 'password' => $request->password]))) {
 
-        $new_request->headers->set('Origin', '*');
+          //set user as authenticated
+            // $user = auth()->user();
 
-        return app()->handle($new_request);
+
+            // auth()->guard('api')->user();
+
+            $user = auth()->user();
+
+            $token = $user->createToken('access_token')->accessToken;
+
+            return response()->json([
+                'user' => $user,
+                'access_token' => $token
+            ]);
+        }
+
+
+        // dd(config('app.API_PASSPORT_CLIENT_ID'));
+
+    	// $new_request = Request::create('oauth/token', 'POST', [
+        //     'client_id' => config('app.API_PASSPORT_CLIENT_ID'),
+        //     'client_secret' => config('app.API_PASSPORT_CLIENT_SECRET'),
+        //     'username' => $request->email,
+        //     'password' => $request->password,
+        //     'grant_type' => 'password',
+        //     'scope' => '*'
+        // ]);
+
+        // $new_request->headers->set('Origin', '*');
+
+        // return app()->handle($new_request);
     }
 
     public function logout()

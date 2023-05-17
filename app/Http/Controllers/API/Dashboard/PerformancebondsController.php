@@ -295,7 +295,6 @@ class PerformancebondsController extends Controller
                 return 2;
             }
         } else {
-
             return 0;
              
         }

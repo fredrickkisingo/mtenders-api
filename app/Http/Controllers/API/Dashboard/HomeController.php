@@ -14,6 +14,9 @@ class HomeController extends Controller
 {
     public function stats()
     {
+        $auth = auth()->guard('api');
+
+        \Log::info(auth()->user());
         if(auth()->user()->is_admin) {
             return $this->adminStats();
         }
@@ -23,19 +26,25 @@ class HomeController extends Controller
 
     public function guestStats()
     {
-        if(auth()->user()->role->name == 'Agent'||auth()->user()->role->name == 'Agent' ){
-            return [
-                'stats' => [
-                    'bidbonds' => Bidbond::where('created_by', auth()->id())->count(),
-                    'performancebonds' => Performancebond::where('created_by', auth()->id())->count(),
-                    'companies' => Company::where('user_id', auth()->id())->count(),
-                ],
-                
-                'bidbonds' => $this->userBidbonds(),
-                'referal_code'=>Agent::where('user_id',auth()->id())->first()->referral_code,
-                'performancebonds' => $this->userPerformancebonds()
-            ];
-        }
+
+        // $auth = auth()->guard('api');
+
+                if(auth()->user()->role_id !== 0){
+                    if(auth()->user()->role->name == 'Agent'||auth()->user()->role->name == 'Agent' ){
+                        return [
+                            'stats' => [
+                                'bidbonds' => Bidbond::where('created_by', auth()->id())->count(),
+                                'performancebonds' => Performancebond::where('created_by', auth()->id())->count(),
+                                'companies' => Company::where('user_id', auth()->id())->count(),
+                            ],
+                            
+                            'bidbonds' => $this->userBidbonds(),
+                            'referal_code'=>Agent::where('user_id',auth()->id())->first()->referral_code,
+                            'performancebonds' => $this->userPerformancebonds()
+                        ];
+                    }
+                }
+     
         return [
             'stats' => [
                 'bidbonds' => Bidbond::where('created_by', auth()->id())->count(),

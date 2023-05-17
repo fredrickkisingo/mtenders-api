@@ -10,7 +10,7 @@ use Knox\MPESA\Facades\MPESA;
 use App\Models\Performancebond;
 use Carbon\Carbon;
 use App\Payment;
-
+use GuzzleHttp\Client;
 
 class MPESAController extends Controller
 {
@@ -143,6 +143,47 @@ class MPESAController extends Controller
                 'phone' => $phone,
                 'payer' => $payer,
             ]);
+        }
+    }
+
+    public function iprschceck(Request $request){
+
+       
+        $url = "http://197.248.4.134/iprs/databyid?number=" . $request->id_number;
+        $client = new Client();
+     
+        try {
+  
+            $res = $client->get($url, [
+              'auth' => [
+                'nic',
+                'q9xZ#GKK'
+              ]
+            ]);
+      
+             $response = json_decode($res->getBody()->getContents(), true);
+      
+             \Log::info($response);
+            if ($response['valid']) {
+
+                
+
+            } else {
+                return response()->json('Search Failed');
+            }
+          } catch ( \Exception $e) {
+            
+            \Log::error($e->getMessage());
+
+
+            return response()->json($e->getMessage());
+
+          } catch (\Exception $e) {
+           
+            return response()->json($e->getMessage());
+
+            Log::error($e->getMessage());
+      
         }
     }
 }

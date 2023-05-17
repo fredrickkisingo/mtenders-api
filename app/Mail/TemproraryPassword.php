@@ -30,5 +30,6 @@ class TemproraryPassword extends Mailable
     public function build()
     {
         return $this->subject('M-TENDERS PASSWORD')
-        ->view('mail.html.temporary-password')->with('details', $this->details);    }
+        ->view('mail.html.temporary-password')->with('details', $this->details);   
+     }
 }

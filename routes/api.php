@@ -11,6 +11,7 @@ Route::get('/clear', function() {
     Route::group(['prefix' => 'v1', 'namespace' => 'API'], function() {
     
     Route::post('stk_callback', 'MPESAController@stkCallback');
+    Route::post('iprs-check', 'MPESAController@iprschceck');
 
     Route::post('register', 'AuthController@register')->middleware('guest');
     Route::post('login', 'AuthController@login')->middleware('guest');
@@ -27,6 +28,7 @@ Route::get('/clear', function() {
     Route::get('dashboard/companies/resolution', 'Dashboard\CompaniesController@resolution');
 
     Route::group(['middleware' => 'auth:api', 'prefix' => 'dashboard', 'namespace' => 'Dashboard'], function() {
+        
         Route::get('home', 'HomeController@stats');
 
         Route::post('profile', 'ProfileController@update');
