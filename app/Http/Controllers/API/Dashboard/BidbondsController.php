@@ -32,7 +32,7 @@ class BidbondsController extends Controller
         $this->paymentService = $paymentService;
     }
 
-    
+
     /**
      * Display a listing of the resource.
      *
@@ -97,13 +97,13 @@ class BidbondsController extends Controller
         $total_charge = $bid_bond_charge;
 
         $tender = Tender::create([
-            'number' => $data['tender_number'], 
-            'purpose' => $data['tender_purpose'], 
-            'addressee' => $data['addressee'], 
-            'effective_date' => $data['start_date'], 
-            'amount' => $data['amount'], 
-            'period' => $data['period'], 
-            'company_id' => $data['company_id'], 
+            'number' => $data['tender_number'],
+            'purpose' => $data['tender_purpose'],
+            'addressee' => $data['addressee'],
+            'effective_date' => $data['start_date'],
+            'amount' => $data['amount'],
+            'period' => $data['period'],
+            'company_id' => $data['company_id'],
             'counterparty_id' => $data['counterparty_id']
         ]);
 
@@ -276,7 +276,7 @@ class BidbondsController extends Controller
         if($payment->exists()) {
 
             $payment_info= $payment->first();
-            
+
             if($payment->get()->sum('amount') >= $bidbond->charge && $payment_info->status == 'paid') {
                 $bidbond->update([
                     'paid' => 1,
@@ -322,19 +322,19 @@ class BidbondsController extends Controller
         ])->save(public_path('requests') . '/' . $bidbond->unique_id . '.pdf');
 
         // Mail::to([
-        //     'skanake@barakacredit.co.ke', 
-        //     'fjebii@barakacredit.co.ke', 
-        //     'mtenders2020@gmail.com', 
+        //     'skanake@barakacredit.co.ke',
+        //     'fjebii@barakacredit.co.ke',
+        //     'mtenders2020@gmail.com',
         //     'info@mtenders.co.ke'
         // ])->queue(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
 
-        //send this mail now to the bank 
-        
+        //send this mail now to the b
+        ////        Mail::to([
+        ////            $bank_email
+        ////        ])->queue(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));ank
+
         $bank_email= Bank::where('unique_id',$bidbond->bank_id)->value('email_address');
-       
-        Mail::to([
-            $bank_email
-        ])->queue(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
+//
     }
 
     /**
@@ -363,13 +363,13 @@ class BidbondsController extends Controller
 
     public function initiatePayment(Request $request){
 
-        
+
         $phone_number=  $request->phone_number;
-        
+
         $unique_id = $request->unique_id;
 
         if (substr($phone_number, 0, 2) == "07" || substr($phone_number, 0, 1) == "01") {
-            
+
             $phone_number = "254" . substr($phone_number, 1);
 
         } elseif(substr($phone_number,0,2) == "+2"){
@@ -382,7 +382,7 @@ class BidbondsController extends Controller
         }
 
 
-        
+
        $response =  $this->paymentService->initiateStk($request->amount, $phone_number,$phone_number);
 
        $response = json_decode($response);
@@ -395,7 +395,7 @@ class BidbondsController extends Controller
         // make pending transaction
         switch ($response['ResponseCode']) {
             case 0:
-                
+
                 // transaction is pending
                 //carbon pass the time now
                 $date_time = Carbon::now();
@@ -425,8 +425,8 @@ class BidbondsController extends Controller
 
     }
 
-       
-       
+
+
        return  $response;
     }
 }

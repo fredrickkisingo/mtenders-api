@@ -29,8 +29,8 @@ class ProfileController extends Controller
 
             case 'otp':
                 return $this->validateOTP($request);
-            
-            default: 
+
+            default:
                 return 1;
         }
     }
@@ -98,8 +98,8 @@ class ProfileController extends Controller
 
 
         //send an email for user to receive the otp
-        
-        
+
+
         $user= User::where('email',$user->email)->first();
         // $user->notify(new SendEmailOtp($details, $user->email));
 
@@ -120,6 +120,7 @@ class ProfileController extends Controller
 
     public function updateId($id_number)
     {
+        \Log::info("update id");
         $user = auth()->guard('api')->user();
 
 
@@ -130,16 +131,16 @@ class ProfileController extends Controller
         $client = new Client();
 
         try {
-  
+
             $res = $client->get($url, [
               'auth' => [
                 config('app.IPRS_KEY'),
                 config('app.IPRS_SECRET')
               ]
             ]);
-      
+
              $response = json_decode($res->getBody()->getContents(), true);
-      
+
 
 
             if ($response['valid']) {
@@ -147,15 +148,15 @@ class ProfileController extends Controller
                 $last_name= $response['other_name'];
                 $surname = $response['surname'];
                 $id_number = $response['id_number'];
-                //send a response to tell user if is valid or not then check the first name and last name against the names submitted 
+                //send a response to tell user if is valid or not then check the first name and last name against the names submitted
                 //if they match then proceed to save the user details
                 //if they dont match then return a message to the user that the names dont match
-                // "name":"Fredrick","last_name":"Kisingo","surname":"Gakuo",
-                if(strtolower($first_name) == strtolower($user->name) && strtolower($last_name) == strtolower($user->last_name) && strtolower($surname) == strtolower($user->surname)){
+                // "name":"John","last_name":"Doe","surname":"Robert",
+                if ((strtolower($first_name) == strtolower($user->name) && strtolower($surname) == strtolower($user->surname)) || (strtolower($first_name) == strtolower($user->name) && strtolower($last_name) == strtolower($user->last_name))) {
                     $user->update([
                         'id_number' => $id_number
                     ]);
-            
+
                     return $user->getInfo();
                 }else{
 
@@ -164,11 +165,11 @@ class ProfileController extends Controller
 
 
                 }
-                
+
 
 
             } else {
-                
+
                 return response()->json(['error' => 'Incorrect details.Please try again']);
 
 
@@ -188,40 +189,38 @@ class ProfileController extends Controller
 
         }
 
-      
-    }
-
-    public function iprs(Request $request){
 
     }
+
+
 
     public function individualresults(Request $request)
 
     {
-        
+
         $client = new Client();
 
         $url = config("app.IPRS_URL") . "/databyid?number=" . $request->keyword;
-                
+
         try {
-  
+
             $res = $client->get($url, [
               'auth' => [
                 config('app.IPRS_KEY'),
                 config('app.IPRS_SECRET')
               ]
             ]);
-      
+
              $response = json_decode($res->getBody()->getContents(), true);
-      
+
              \Log::info($response);
             if ($response['valid']) {
 
-                //send a response to tell user if is valid or not then check the first name and last name against the names submitted 
+                //send a response to tell user if is valid or not then check the first name and last name against the names submitted
                 //if they match then proceed to save the user details
                 //if they dont match then return a message to the user that the names dont match
-                
-                
+
+
 
             } else {
                 return response()->json('Search Failed');
@@ -234,9 +233,9 @@ class ProfileController extends Controller
             $response = new stdClass();
             $response->valid = false;
             Log::error($e->getMessage());
-      
+
         }
-    
+
 
     }
 

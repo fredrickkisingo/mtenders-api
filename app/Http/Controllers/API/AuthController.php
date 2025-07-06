@@ -13,16 +13,29 @@ use Mail;
 use App\Mail\PasswordReset;
 use App\Referral;
 use Illuminite\Support\Facades\Auth;
+use  Illuminate\Support\Facades\Validator;
 class AuthController extends Controller
 {
     public function register(Request $request)
     {
-        $request->validate([
+
+        
+        $validator = Validator::make($request->all(), [
             'first_name' => 'required',
             'last_name'=>'required',
             'email' => 'required|unique:users',
             'password' => 'required'
         ]);
+
+       
+
+        //if request validate failed return response with error message
+        if ($validator->fails()) {
+            \Log::info($validator->errors());
+            return response()->json(['error'=>$validator->errors()]);
+        }
+
+       
 
         $user = User::create([
             'name' => $request->first_name,
