@@ -10,7 +10,7 @@ trait CalculatesPrice
     public function calculatePerformancebondCharge($amount, $group_id,$period)
     {
         $role_id = $group_id == 0 ? 2 : $group_id;
-        
+
         $pricing = PerformancebondPricing::where('lower_bound', '<=', $amount)
             ->where('upper_bound', '>=', $amount)
             ->where('timeline','=',$period)
@@ -20,8 +20,8 @@ trait CalculatesPrice
             if ($pricing->charge_type == 'fixed') {
                 return (float) $pricing->cost;
             }
-            
-            return (float) round($pricing->cost * $amount / 100); 
+
+            return (float) round($pricing->cost * $amount / 100);
         }
 
         return null;
@@ -29,7 +29,7 @@ trait CalculatesPrice
 
     public function getPerformancebondPricing($amount, $role_id, $period)
     {
-     
+
 
         $performancebond_charge_per_quarter = $this->calculatePerformancebondCharge($amount, $role_id, $period);
         $cash_cover = ceil($amount * 0.1);
@@ -48,7 +48,9 @@ trait CalculatesPrice
         }
 
         $performancebond_charge = $performancebond_charge_per_quarter * $quarters;
-        $performancebonds = $performancebond_charge > 0 ? $performancebond_charge >= 15000 ? $performancebond_charge : 15000 : null;
+        //if performance bord charge_per_quarter is 0 also handle it accordingly
+
+        $performancebonds = $performancebond_charge > 0 ? $performancebond_charge >= 15000 ? $performancebond_charge : 15000 : 0;
 
         $pricing = [
             'performancebond_charge' => $performancebonds,
@@ -62,7 +64,7 @@ trait CalculatesPrice
     public function calculateBidBondCharge($amount, $group_id)
     {
         $role_id = $group_id == 0 ? 2 : $group_id;
-        
+
         $pricing = BidbondPricing::where('user_group_id', '=', $role_id)
             ->where('lower_bound', '<=', $amount)
             ->where('upper_bound', '>=', $amount)
@@ -72,8 +74,8 @@ trait CalculatesPrice
             if ($pricing->charge_type == 'fixed') {
                 return (float) $pricing->cost;
             }
-            
-            return (float) round($pricing->cost * $amount / 100); 
+
+            return (float) round($pricing->cost * $amount / 100);
         }
 
         return null;

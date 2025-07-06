@@ -13,7 +13,6 @@ class ExtraPermissionsSeeder extends Seeder
      */
     public function run()
     {
-
         //here update all bank permissions to all existing roles
         Role::query()->update([
             'permissions' => DB::raw("JSON_MERGE_PRESERVE(permissions, '" . json_encode(['banks.view', 'banks.store', 'banks.update', 'banks.destroy']) . "')")
