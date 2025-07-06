@@ -11,7 +11,7 @@ class Role extends Model
     ];
 
     protected $table='roles';
-    
+
     const PERMISSIONS = [
         'users.view', 'users.store', 'users.update', 'users.destroy',
         'roles.view', 'roles.store', 'roles.update', 'roles.destroy',
@@ -24,7 +24,7 @@ class Role extends Model
         'bond_templates.view', 'bond_templates.store', 'bond_templates.update', 'bond_templates.destroy',
         'quotes.view', 'quotes.store', 'quotes.update', 'quotes.destroy',
         'settings.view', 'settings.update',
-        'bidbonds.download-preview', 'performancebonds.download-preview', 
+        'bidbonds.download-preview', 'performancebonds.download-preview','banks.create', 'banks.view', 'banks.update', 'banks.destroy','banks.store'
     ];
 
     public function parse()
