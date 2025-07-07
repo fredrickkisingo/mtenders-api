@@ -88,13 +88,13 @@ class BidbondsController extends Controller
         ]);
 
         $data = $request->all();
-        $bid_bond_charge = $this->calculateBidBondCharge($data['amount'], auth()->guard('api')->user()->role_id);
+        $bid_bond_charge = $this->calculateBidBondCharge($data['amount'], auth()->guard('api')->user()->role_id,auth()->guard('api')->user());
 
-        if (is_null($bid_bond_charge)) {
+        if (is_null($bid_bond_charge['charge'])) {
             return abort(422, 'The selected amount is out of scope. Try another amount.');
         }
 
-        $total_charge = $bid_bond_charge;
+        $total_charge = $bid_bond_charge['charge'];
 
         $tender = Tender::create([
             'number' => $data['tender_number'],
@@ -109,7 +109,7 @@ class BidbondsController extends Controller
 
         $bid_bond = Bidbond::create([
             'tender_id' => $tender->id,
-            'charge' => $bid_bond_charge,
+            'charge' => $bid_bond_charge['charge'],
             'template_id' => $data['template'],
             'created_by' => auth()->guard('api')->id(),
             'excise_duty' => 0,
