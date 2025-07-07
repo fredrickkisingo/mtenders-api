@@ -2,8 +2,10 @@
 
 namespace App\Traits;
 
+use App\Mail\HighAmountBidBondRequested;
 use App\Models\PerformancebondPricing;
 use App\Models\BidbondPricing;
+use Illuminate\Support\Facades\Mail;
 
 trait CalculatesPrice
 {
@@ -61,7 +63,7 @@ trait CalculatesPrice
         return $pricing;
     }
 
-    public function calculateBidBondCharge($amount, $group_id)
+    public function calculateBidBondCharge($amount, $group_id,$user): array
     {
         $role_id = $group_id == 0 ? 2 : $group_id;
 
@@ -69,26 +71,68 @@ trait CalculatesPrice
             ->where('lower_bound', '<=', $amount)
             ->where('upper_bound', '>=', $amount)
             ->first();
+        \Log::info("pricing");
+        \Log::info($pricing);
+
+        $upper_bound = null;
+            if(isset($upper_bound)){
+                $upper_bound = $pricing->upper_bound;
+
+            }
 
         if ($pricing) {
             if ($pricing->charge_type == 'fixed') {
-                return (float) $pricing->cost;
+                if (isset($upper_bound) && $amount > $upper_bound) {
+                    Mail::to('fredrickkisingo@gmail.com')->send(new HighAmountBidBondRequested(
+                         $amount,
+                          $user
+                    ));
+                }
+
+                return [
+                    'upper_bound' => $upper_bound,
+                    'charge'=> (float)$pricing->cost
+                ];
+
             }
 
-            return (float) round($pricing->cost * $amount / 100);
+
+            if (isset($upper_bound) && $amount > $upper_bound) {
+                Mail::to('fredrickkisingo@gmail.com')->send(new HighAmountBidBondRequested(
+                     $amount,
+                     $user
+                ));
+            }
+
+
+            return [
+                'upper_bound' => $upper_bound,
+                'charge'=> (float) round($pricing->cost * $amount / 100)
+            ];
         }
 
-        return null;
+
+            Mail::to('fredrickkisingo@gmail.com')->send(new \App\Mail\HighAmountBidBondRequested(
+                $amount,
+                 $user
+            ));
+
+            return [
+                'upper_bound' => null,
+                'charge'=>  null
+            ];
     }
 
-    public function getBidbondPricing($amount, $group_id)
+    public function getBidbondPricing($amount, $group_id,$user)
     {
 
-        $bid_bond_charge = $this->calculateBidBondCharge($amount, $group_id);
+        $bid_bond_charge = $this->calculateBidBondCharge($amount, $group_id,$user);
 
+        \Log::info($bid_bond_charge);
         return [
-            'bid_bond_charge' => $bid_bond_charge,
-            'total' => $bid_bond_charge
+            'bid_bond_charge' => $bid_bond_charge['charge'],
+            'total' => $bid_bond_charge['charge'],
+            'upper_bound' => $bid_bond_charge['upper_bound'],
         ];
     }
 }

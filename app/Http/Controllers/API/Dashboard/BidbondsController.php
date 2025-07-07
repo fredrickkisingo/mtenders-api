@@ -153,7 +153,7 @@ class BidbondsController extends Controller
             'amount' => 'required'
         ]);
 
-        return $this->getBidbondPricing($request->amount, auth()->guard('api')->user()->role_id);
+        return $this->getBidbondPricing($request->amount, auth()->guard('api')->user()->role_id,auth()->guard('api')->user());
     }
 
     /**
