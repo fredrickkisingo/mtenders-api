@@ -324,17 +324,15 @@ class BidbondsController extends Controller
             'bidbond_reference' => $bidbond->unique_id
         ])->save(public_path('requests') . '/' . $bidbond->unique_id . '.pdf');
 
-        // Mail::to([
-        //     'skanake@barakacredit.co.ke',
-        //     'fjebii@barakacredit.co.ke',
-        //     'mtenders2020@gmail.com',
-        //     'info@mtenders.co.ke'
-        // ])->queue(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
+         Mail::to([
+             'kannet@barakacredit.co.ke',
+             'fredrickkisingo@gmail.com',
+         ])->queue(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
 
-        //send this mail now to the b
-        ////        Mail::to([
-        ////            $bank_email
-        ////        ])->queue(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));ank
+//        send this mail now to the bank or insurance company
+        //        Mail::to([
+        //            $bank_email
+        //        ])->queue(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
 
         // Get email address from bank or insurance company
         $email_address = null;
