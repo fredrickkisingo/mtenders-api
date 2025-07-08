@@ -13,14 +13,14 @@ class RolesSeeder extends Seeder
     public function run()
     {
         Role::create([
-            'name' => 'superadmin', 
-            'description' => 'superadmin', 
+            'name' => 'superadmin',
+            'description' => 'superadmin',
             'permissions' => collect(['*'])->toJson()
         ]);
 
         Role::create([
-            'name' => 'customer', 
-            'description' => 'customer', 
+            'name' => 'customer',
+            'description' => 'customer',
             'permissions' => collect([
                 'bidbonds.view', 'bidbonds.store', 'bidbonds.update', 'bidbonds.destroy',
                 'performancebonds.view', 'performancebonds.store', 'performancebonds.update', 'performancebonds.destroy',

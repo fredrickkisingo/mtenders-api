@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 
-class PaymentService 
+class PaymentService
 {
     /**
      * The common part of the MPesa API endpoints
@@ -54,7 +54,7 @@ class PaymentService
      */
     private $callback_baseurl;
     /**
-     * The test phone number provided by safaricom. 
+     * The test phone number provided by safaricom.
      * @var string $test_msisdn
      */
     private $test_msisdn;
@@ -111,7 +111,7 @@ class PaymentService
          $this->b2cconsumer_key = config('mpesa.b2cconsumer_key'); 	//App Key. Get it at https://developer.safaricom.co.ke
          $this->b2cconsumer_secret = config('mpesa.b2cconsumer_secret'); 					//App Secret Key. Get it at https://developer.safaricom.co.ke
 
-         
+
         $this->bcresult= config('mpesa.b2c_result');
         $this->b2cshortcode= config('mpesa.b2cshortcode');
 
@@ -174,7 +174,7 @@ class PaymentService
         curl_close($ch);
         $response = json_decode($response);
 
-        if ($info["http_code"] == 200) { 
+        if ($info["http_code"] == 200) {
             $access_token = $response->access_token;
             $this->access_token = $access_token;
 
@@ -200,7 +200,7 @@ class PaymentService
         curl_close($ch);
         $response = json_decode($response);
 
-        if ($info["http_code"] == 200) { 
+        if ($info["http_code"] == 200) {
             $stk_access_token = $response->access_token;
             $this->stk_access_token = $stk_access_token;
 
@@ -224,16 +224,16 @@ class PaymentService
             $info = curl_getinfo($ch);
             curl_close($ch);
             $response = json_decode($response);
-        
+
             if ($info["http_code"] == 200) {
                 $access_token = $response->access_token;
                 $this->access_token = $access_token;
                 return $access_token;
 
-            
+
             } else {
                 //throw new Exception("Invalid Consumer key or secret");
-            
+
                 return false;
             }
         }
@@ -246,7 +246,7 @@ class PaymentService
             $access_token = $this->getAccessToken();
         }
 
-        
+
         if ($access_token != '' || $access_token !== false) {
             $curl = curl_init();
             curl_setopt($curl, CURLOPT_URL, $url);
@@ -265,12 +265,12 @@ class PaymentService
     }
     private function submit_stkrequest($url, $data,$stkconsumerkey,$stkconsumersecret)
     { // Returns cURL response
-      
-     
+
+
 
             $access_token = $this->getStkAccessToken($stkconsumerkey,$stkconsumersecret);
-        
-        
+
+
         if ($access_token !== '' || $access_token !== false) {
             $curl = curl_init();
             curl_setopt($curl, CURLOPT_URL, $url);
@@ -292,7 +292,7 @@ class PaymentService
     private function submitb2c_request($url, $data,$b2c_consumerkey,$b2c_consumersecret)
     {// Returns cURL response
         $access_token = $this->getB2CAccessToken($b2c_consumerkey,$b2c_consumersecret);
-        
+
         if ($access_token != '' || $access_token !== false) {
             $curl = curl_init();
             curl_setopt($curl, CURLOPT_URL, $url);
@@ -322,7 +322,7 @@ class PaymentService
      * @return object Curl Response from submit_request, FALSE on failure
      */
 
-    
+
 
     public function initiateReversal($receiver, $trx_id, $amount){
 
@@ -372,12 +372,12 @@ class PaymentService
             'Occasion' => 'Customer Payments' //Optional
         );
 
-        
+
         // dd($request_data);
         $data = json_encode($request_data);
         $url = $this->base_url.'/mpesa/b2c/v1/paymentrequest';
         $response = $this->submitb2c_request($url, $data,$b2c_consumer_key,$b2c_consumer_secret);
-    
+
         return $response;
     }
 
@@ -392,7 +392,7 @@ class PaymentService
      * @return object Curl Response from submit_request, FALSE on failure
      */
 
-    public function c2bRegisterUrls()   
+    public function c2bRegisterUrls()
     {
         $request_data = array(
             'ShortCode' => $this->lipa_na_mpesa,
@@ -405,7 +405,7 @@ class PaymentService
 
         $url = $this->base_url.'/mpesa/c2b/v2/registerurl';
         $response = $this->submit_request($url, $data);
-        
+
         return $response;
     }
 
@@ -424,11 +424,7 @@ class PaymentService
         $ref= "BondPayment";
         $desc= "BondPayment";
 
-        \Log::info("shortcode".$stkshortcode);
 
-        \Log::info("consumer key".$stkconsumerkey);
-        \Log::info("consumer secret".$stkconsumersecret);
-        \Log::info("passkey".$stkpasskey);
 
         try{
             if (!is_numeric($amount) || $amount < 1 || !is_numeric($phone_number)) {
@@ -453,7 +449,7 @@ class PaymentService
 
             $url = $this->base_url.'/mpesa/stkpush/v1/processrequest';
             $response = $this->submit_stkrequest($url, $data,$stkconsumerkey,$stkconsumersecret);
-    
+
             \Log::info($response);
             if (isset($response)) {
 
@@ -464,7 +460,7 @@ class PaymentService
                         'response'=>$response
                     ],
                ]);
-    
+
             } else {
                 return json_encode( $data = [
                     'result' => [
@@ -474,8 +470,8 @@ class PaymentService
                     ],
                ]);
             }
-    
-    
+
+
             }catch( \Exception $e){
                 return json_encode( $data = [
                     'result' => [

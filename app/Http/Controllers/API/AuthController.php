@@ -19,7 +19,7 @@ class AuthController extends Controller
     public function register(Request $request)
     {
 
-        
+
         $validator = Validator::make($request->all(), [
             'first_name' => 'required',
             'last_name'=>'required',
@@ -27,7 +27,7 @@ class AuthController extends Controller
             'password' => 'required'
         ]);
 
-       
+
 
         //if request validate failed return response with error message
         if ($validator->fails()) {
@@ -35,7 +35,7 @@ class AuthController extends Controller
             return response()->json(['error'=>$validator->errors()]);
         }
 
-       
+
 
         $user = User::create([
             'name' => $request->first_name,
@@ -53,13 +53,13 @@ class AuthController extends Controller
         if(!empty($refferal_code)){
             $agent_id = Agent::where('referral_code',$referral_code)->first();
             if($agent_id){
-                
+
                 $new_referral = new Referral();
                 $new_referral->user_id = $user->id;
                 $new_referral->referral_code = $referral_code;
                 $new_referral->agent_id = $agent_id->id;
                 $new_referral->save();
-                
+
             }
         }
         return $this->login($request);
@@ -67,15 +67,15 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-    	$request->validate([
-    		'email' => 'required|email',
-    		'password' => 'required'
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required'
 
-    	]);
+        ]);
 
         if(auth()->attempt((['email' => $request->email, 'password' => $request->password]))) {
 
-          //set user as authenticated
+            //set user as authenticated
             // $user = auth()->user();
 
 
@@ -85,6 +85,7 @@ class AuthController extends Controller
 
             $token = $user->createToken('access_token')->accessToken;
 
+            \Log::info($token);
             return response()->json([
                 'user' => $user,
                 'access_token' => $token
@@ -94,7 +95,7 @@ class AuthController extends Controller
 
         // dd(config('app.API_PASSPORT_CLIENT_ID'));
 
-    	// $new_request = Request::create('oauth/token', 'POST', [
+        // $new_request = Request::create('oauth/token', 'POST', [
         //     'client_id' => config('app.API_PASSPORT_CLIENT_ID'),
         //     'client_secret' => config('app.API_PASSPORT_CLIENT_SECRET'),
         //     'username' => $request->email,
