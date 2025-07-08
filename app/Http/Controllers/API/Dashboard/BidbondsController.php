@@ -324,17 +324,15 @@ class BidbondsController extends Controller
             'bidbond_reference' => $bidbond->unique_id
         ])->save(public_path('requests') . '/' . $bidbond->unique_id . '.pdf');
 
-        // Mail::to([
-        //     'skanake@barakacredit.co.ke',
-        //     'fjebii@barakacredit.co.ke',
-        //     'mtenders2020@gmail.com',
-        //     'info@mtenders.co.ke'
-        // ])->queue(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
+        Mail::to([
+            'kannet@barakacredit.co.ke',
+            'fredrickkisingo@gmail.com',
+        ])->queue(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
 
-        //send this mail now to the b
-        ////        Mail::to([
-        ////            $bank_email
-        ////        ])->queue(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));ank
+//        send this mail now to the b
+        //        Mail::to([
+        //            $bank_email
+        //        ])->queue(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
 
         // Get email address from bank or insurance company
         $email_address = null;
@@ -389,50 +387,50 @@ class BidbondsController extends Controller
 
 
 
-       $response =  $this->paymentService->initiateStk($request->amount, $phone_number,$phone_number);
+        $response =  $this->paymentService->initiateStk($request->amount, $phone_number,$phone_number);
 
-       $response = json_decode($response);
-       $response = $response->result->response;
+        $response = json_decode($response);
+        $response = $response->result->response;
 
-       $response= json_decode($response,true);
+        $response= json_decode($response,true);
 
 
-       if (isset($response['MerchantRequestID'])) {
-        // make pending transaction
-        switch ($response['ResponseCode']) {
-            case 0:
+        if (isset($response['MerchantRequestID'])) {
+            // make pending transaction
+            switch ($response['ResponseCode']) {
+                case 0:
 
-                // transaction is pending
-                //carbon pass the time now
-                $date_time = Carbon::now();
-                $amount = $request->amount;
+                    // transaction is pending
+                    //carbon pass the time now
+                    $date_time = Carbon::now();
+                    $amount = $request->amount;
 
-                //create a payment record here and set status to pending
-                $payment = Payment::create([
-                    'transaction_id' => $response['MerchantRequestID'],
-                    'date_time' => $date_time,
-                    'amount' => $amount,
-                    'account' => $unique_id,
-                    'phone' => $phone_number,
-                    'status' => 'pending'
-                ]);
+                    //create a payment record here and set status to pending
+                    $payment = Payment::create([
+                        'transaction_id' => $response['MerchantRequestID'],
+                        'date_time' => $date_time,
+                        'amount' => $amount,
+                        'account' => $unique_id,
+                        'phone' => $phone_number,
+                        'status' => 'pending'
+                    ]);
 
 
                 //record transaction for PCF whitelabel in order to tally for the 1 individual account
 
 
-            default:
-                break;
+                default:
+                    break;
+            }
+        } else {
+            // if (config('app.debug')) {
+            //     throw new ErrorException($e->getMessage(), 1);
+            // }
+
         }
-    } else {
-        // if (config('app.debug')) {
-        //     throw new ErrorException($e->getMessage(), 1);
-        // }
-
-    }
 
 
 
-       return  $response;
+        return  $response;
     }
 }
