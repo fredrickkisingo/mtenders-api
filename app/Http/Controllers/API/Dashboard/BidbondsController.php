@@ -329,7 +329,7 @@ class BidbondsController extends Controller
             'fredrickkisingo@gmail.com',
         ])->queue(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
 
-//        send this mail now to the b
+//        send this mail now to the bank or insurance company
         //        Mail::to([
         //            $bank_email
         //        ])->queue(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));

@@ -125,14 +125,20 @@ trait CalculatesPrice
 
     public function getBidbondPricing($amount, $group_id,$user)
     {
+        $role_id = $group_id == 0 ? 2 : $group_id;
+
+        // Get the minimum lower_bound for the user group
+        $min_lower_bound = BidbondPricing::where('user_group_id', '=', $role_id)
+            ->value('lower_bound');
 
         $bid_bond_charge = $this->calculateBidBondCharge($amount, $group_id,$user);
 
-        \Log::info($bid_bond_charge);
         return [
             'bid_bond_charge' => $bid_bond_charge['charge'],
             'total' => $bid_bond_charge['charge'],
             'upper_bound' => $bid_bond_charge['upper_bound'],
+            'below_minimum' => $min_lower_bound && $amount < $min_lower_bound,
+            'min_lower_bound' => $min_lower_bound
         ];
     }
 }
