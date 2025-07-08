@@ -9,7 +9,7 @@ Route::get('/clear', function() {
 });
 
     Route::group(['prefix' => 'v1', 'namespace' => 'API'], function() {
-    
+
     Route::post('stk_callback', 'MPESAController@stkCallback');
     Route::post('iprs-check', 'MPESAController@iprschceck');
 
@@ -28,7 +28,7 @@ Route::get('/clear', function() {
     Route::get('dashboard/companies/resolution', 'Dashboard\CompaniesController@resolution');
 
     Route::group(['middleware' => 'auth:api', 'prefix' => 'dashboard', 'namespace' => 'Dashboard'], function() {
-        
+
         Route::get('home', 'HomeController@stats');
 
         Route::post('profile', 'ProfileController@update');
@@ -39,7 +39,7 @@ Route::get('/clear', function() {
         Route::post('suspend-user', 'UsersController@suspendUser');
         Route::post('refer-user', 'ReferralController@joinUserReferal');
 
-        
+
         Route::resource('counterparties', 'CounterpartiesController');
 
         Route::resource('bidbond-pricing', 'BidbondPricingController');
@@ -54,6 +54,7 @@ Route::get('/clear', function() {
 
         Route::resource('companies', 'CompaniesController');
         Route::resource('banks', 'BanksController');
+        Route::resource('insurance', 'InsuranceCompaniesController');
 
         Route::resource('company-directors', 'CompanyDirectorsController');
         Route::resource('company-attachments', 'CompanyAttachmentsController');
