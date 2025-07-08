@@ -115,8 +115,8 @@ class BidbondsController extends Controller
             'template_id' => $data['template'],
             'created_by' => auth()->guard('api')->id(),
             'excise_duty' => 0,
-            'bank_id' => isset($data['bank_id']) ? $data['bank_id'] : null,
-            'insurance_company_id' => isset($data['insurance_company_id']) ? $data['insurance_company_id'] : null,
+            'bank_id' => $data['bank_id'] ?? null,
+            'insurance_company_id' => $data['insurance_id'] ?? null,
             'indemnity_cost' => 0,
             'total' => $total_charge,
             'unique_id' => $this->generateUniqueId()
@@ -385,9 +385,6 @@ class BidbondsController extends Controller
 
             $phone_number = str_replace(["+", " "], "", $phone_number);
 
-        } else {
-
-            $phone_number = $phone_number;
         }
 
 
