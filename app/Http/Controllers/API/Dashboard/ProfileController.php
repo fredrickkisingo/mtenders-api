@@ -120,6 +120,7 @@ class ProfileController extends Controller
 
     public function updateId($id_number)
     {
+        \Log::info("update id");
         $user = auth()->guard('api')->user();
 
 
@@ -151,7 +152,7 @@ class ProfileController extends Controller
                 //if they match then proceed to save the user details
                 //if they dont match then return a message to the user that the names dont match
                 // "name":"Fredrick","last_name":"Kisingo","surname":"Gakuo",
-                if(strtolower($first_name) == strtolower($user->name) && strtolower($last_name) == strtolower($user->last_name) && strtolower($surname) == strtolower($user->surname)){
+                if ((strtolower($first_name) == strtolower($user->name) && strtolower($surname) == strtolower($user->surname)) || (strtolower($first_name) == strtolower($user->name) && strtolower($last_name) == strtolower($user->last_name))) {
                     $user->update([
                         'id_number' => $id_number
                     ]);
