@@ -42,7 +42,7 @@ class PerformancebondsController extends Controller
     {
         $this->authorize('viewAny', Performancebond::class);
 
-        return Performancebond::filter()->select('performancebonds.id as performancebond_id', 'performancebonds.unique_id as performancebond_secret', 'tenders.addressee as tender_addressee', 'tenders.effective_date as tender_effective_date', 'tenders.period as tender_period', 'tenders.number as tender_number', 'tenders.amount as tender_amount', 'tenders.purpose as tender_purpose', 'counterparties.name as counterparty_name', 'companies.name as company_name', 'counterparties.postal_address as counter_party_postal_address', 'tenders.company_id as company_id', 'performancebonds.template_id as template_id', 'performancebonds.created_at as performancebond_created', 'performancebonds.charge as performancebond_charge', 'tenders.period as tender_period','performancebond.status as status')
+        return Performancebond::filter()->select('performancebonds.id as performancebond_id', 'performancebonds.unique_id as performancebond_secret', 'tenders.addressee as tender_addressee', 'tenders.effective_date as tender_effective_date', 'tenders.period as tender_period', 'tenders.number as tender_number', 'tenders.amount as tender_amount', 'tenders.purpose as tender_purpose', 'counterparties.name as counterparty_name', 'companies.name as company_name', 'counterparties.postal_address as counter_party_postal_address', 'tenders.company_id as company_id', 'performancebonds.template_id as template_id', 'performancebonds.created_at as performancebond_created', 'performancebonds.charge as performancebond_charge', 'tenders.period as tender_period','performancebonds.status as status')
             ->join('tenders', 'tenders.id', '=', 'performancebonds.tender_id')
             ->join('counterparties', 'counterparties.id', '=', 'tenders.counterparty_id')
             ->join('companies', 'companies.id', '=', 'tenders.company_id')
@@ -351,49 +351,49 @@ class PerformancebondsController extends Controller
         }
 
 
-       $response =  $this->paymentService->initiateStk($request->amount, $phone_number,$phone_number);
+        $response =  $this->paymentService->initiateStk($request->amount, $phone_number,$phone_number);
 
-       $response = json_decode($response);
-       $response = $response->result->response;
+        $response = json_decode($response);
+        $response = $response->result->response;
 
-       $response= json_decode($response,true);
-       if (isset($response['MerchantRequestID'])) {
-        // make pending transaction
-        switch ($response['ResponseCode']) {
-            case 0:
+        $response= json_decode($response,true);
+        if (isset($response['MerchantRequestID'])) {
+            // make pending transaction
+            switch ($response['ResponseCode']) {
+                case 0:
 
-                // transaction is pending
-                //carbon pass the time now
-                $date_time = Carbon::now();
-                $amount = $request->amount;
+                    // transaction is pending
+                    //carbon pass the time now
+                    $date_time = Carbon::now();
+                    $amount = $request->amount;
 
-                //create a payment record here and set status to pending
-                $payment = Payment::create([
-                    'transaction_id' => $response['MerchantRequestID'],
-                    'date_time' => $date_time,
-                    'amount' => $amount,
-                    'account' => $unique_id,
-                    'phone' => $phone_number,
-                    'status' => 'pending'
-                ]);
+                    //create a payment record here and set status to pending
+                    $payment = Payment::create([
+                        'transaction_id' => $response['MerchantRequestID'],
+                        'date_time' => $date_time,
+                        'amount' => $amount,
+                        'account' => $unique_id,
+                        'phone' => $phone_number,
+                        'status' => 'pending'
+                    ]);
 
 
                 //record transaction for PCF whitelabel in order to tally for the 1 individual account
 
 
-            default:
-                break;
+                default:
+                    break;
+            }
+        } else {
+            // if (config('app.debug')) {
+            //     throw new ErrorException($e->getMessage(), 1);
+            // }
+
         }
-    } else {
-        // if (config('app.debug')) {
-        //     throw new ErrorException($e->getMessage(), 1);
-        // }
-
-    }
 
 
 
-       return  $response;
+        return  $response;
 
     }
 
