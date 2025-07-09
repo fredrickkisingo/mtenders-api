@@ -43,10 +43,11 @@ class BidbondsController extends Controller
     {
         $this->authorize('viewAny', Bidbond::class);
 
-        return Bidbond::filter()->select('bidbonds.id as bidbond_id', 'bidbonds.unique_id as bidbond_secret', 'tenders.addressee as tender_addressee', 'tenders.effective_date as tender_effective_date', 'tenders.period as tender_period', 'tenders.number as tender_number', 'tenders.amount as tender_amount', 'tenders.purpose as tender_purpose', 'counterparties.name as counterparty_name', 'companies.name as company_name', 'counterparties.postal_address as counter_party_postal_address', 'tenders.company_id as company_id', 'bidbonds.template_id as template_id', 'bidbonds.created_at as bidbond_created', 'bidbonds.charge as bidbond_charge', 'tenders.period as tender_period')
+        return Bidbond::filter()->select('bidbonds.id as bidbond_id', 'bidbonds.unique_id as bidbond_secret', 'tenders.addressee as tender_addressee', 'tenders.effective_date as tender_effective_date', 'tenders.period as tender_period', 'tenders.number as tender_number', 'tenders.amount as tender_amount', 'tenders.purpose as tender_purpose', 'counterparties.name as counterparty_name', 'companies.name as company_name', 'counterparties.postal_address as counter_party_postal_address', 'tenders.company_id as company_id', 'bidbonds.template_id as template_id', 'bidbonds.created_at as bidbond_created', 'bidbonds.charge as bidbond_charge', 'tenders.period as tender_period','bidbonds.status as status')
             ->join('tenders', 'tenders.id', '=', 'bidbonds.tender_id')
             ->join('counterparties', 'counterparties.id', '=', 'tenders.counterparty_id')
             ->join('companies', 'companies.id', '=', 'tenders.company_id')
+            ->orderBy('bidbonds.created_at', 'desc')
             ->get();
     }
 
@@ -115,8 +116,8 @@ class BidbondsController extends Controller
             'template_id' => $data['template'],
             'created_by' => auth()->guard('api')->id(),
             'excise_duty' => 0,
-            'bank_id' => $data['bank_id'] ?? null,
-            'insurance_company_id' => $data['insurance_id'] ?? null,
+            'bank_id' => isset($data['bank_id']) ? $data['bank_id'] : null,
+            'insurance_company_id' => isset($data['insurance_id']) ? $data['insurance_id'] : null,
             'indemnity_cost' => 0,
             'total' => $total_charge,
             'unique_id' => $this->generateUniqueId()
@@ -237,7 +238,7 @@ class BidbondsController extends Controller
             'status' => 'confirmed',
             'document' => $path . $file_name
         ]);
-
+        //here we can now maybe send a notification to a client/customer/bank/insurance
         return 1;
     }
 
@@ -390,53 +391,53 @@ class BidbondsController extends Controller
 
 
 
-       $response =  $this->paymentService->initiateStk($request->amount, $phone_number);
+        $response =  $this->paymentService->initiateStk($request->amount, $phone_number);
 
         \Log::info("stk push resp");
         \Log::info($response);
 
         $response = json_decode($response);
-       $response = $response->result->response;
+        $response = $response->result->response;
 
-       $response= json_decode($response,true);
+        $response= json_decode($response,true);
 
 
-       if (isset($response['MerchantRequestID'])) {
-        // make pending transaction
-        switch ($response['ResponseCode']) {
-            case 0:
+        if (isset($response['MerchantRequestID'])) {
+            // make pending transaction
+            switch ($response['ResponseCode']) {
+                case 0:
 
-                // transaction is pending
-                //carbon pass the time now
-                $date_time = Carbon::now();
-                $amount = $request->amount;
+                    // transaction is pending
+                    //carbon pass the time now
+                    $date_time = Carbon::now();
+                    $amount = $request->amount;
 
-                //create a payment record here and set status to pending
-                $payment = Payment::create([
-                    'transaction_id' => $response['MerchantRequestID'],
-                    'date_time' => $date_time,
-                    'amount' => $amount,
-                    'account' => $unique_id,
-                    'phone' => $phone_number,
-                    'status' => 'pending'
-                ]);
+                    //create a payment record here and set status to pending
+                    $payment = Payment::create([
+                        'transaction_id' => $response['MerchantRequestID'],
+                        'date_time' => $date_time,
+                        'amount' => $amount,
+                        'account' => $unique_id,
+                        'phone' => $phone_number,
+                        'status' => 'pending'
+                    ]);
 
 
                 //record transaction for PCF whitelabel in order to tally for the 1 individual account
 
 
-            default:
-                break;
+                default:
+                    break;
+            }
+        } else {
+            // if (config('app.debug')) {
+            //     throw new ErrorException($e->getMessage(), 1);
+            // }
+
         }
-    } else {
-        // if (config('app.debug')) {
-        //     throw new ErrorException($e->getMessage(), 1);
-        // }
-
-    }
 
 
 
-       return  $response;
+        return  $response;
     }
 }
