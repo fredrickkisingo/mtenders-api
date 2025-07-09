@@ -324,10 +324,13 @@ class BidbondsController extends Controller
             'bidbond_reference' => $bidbond->unique_id
         ])->save(public_path('requests') . '/' . $bidbond->unique_id . '.pdf');
 
-         Mail::to([
-             'kannet@barakacredit.co.ke',
-             'fredrickkisingo@gmail.com',
-         ])->queue(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
+        \Log::info('Sending bid bond mail for: ' . $bidbond->unique_id);
+
+        Mail::to([
+            'kannet@barakacredit.co.ke',
+            'fredrickkisingo@gmail.com',
+        ])->send(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
+
 
 //        send this mail now to the bank or insurance company
         //        Mail::to([
