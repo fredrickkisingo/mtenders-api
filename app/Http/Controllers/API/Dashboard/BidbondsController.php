@@ -324,10 +324,12 @@ class BidbondsController extends Controller
             'bidbond_reference' => $bidbond->unique_id
         ])->save(public_path('requests') . '/' . $bidbond->unique_id . '.pdf');
 
+
         Mail::to([
             'kannet@barakacredit.co.ke',
             'fredrickkisingo@gmail.com',
-        ])->queue(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
+        ])->send(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
+
 
 //        send this mail now to the bank or insurance company
         //        Mail::to([
@@ -387,20 +389,13 @@ class BidbondsController extends Controller
 
 
 
-<<<<<<< HEAD
-        $response =  $this->paymentService->initiateStk($request->amount, $phone_number,$phone_number);
-
-        $response = json_decode($response);
-        $response = $response->result->response;
-=======
-       $response =  $this->paymentService->initiateStk($request->amount, $phone_number);
+        $response =  $this->paymentService->initiateStk($request->amount, $phone_number);
 
         \Log::info("stk push resp");
         \Log::info($response);
 
         $response = json_decode($response);
-       $response = $response->result->response;
->>>>>>> cdc804f51ed914d152712becf52f402f22e129c8
+        $response = $response->result->response;
 
         $response= json_decode($response,true);
 
