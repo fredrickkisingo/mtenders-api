@@ -164,7 +164,6 @@ class PaymentService
     public function getAccessToken()
     {
         $credentials = base64_encode($this->consumer_key.':'.$this->consumer_secret);
-
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $this->base_url.'/oauth/v1/generate?grant_type=client_credentials');
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -172,13 +171,12 @@ class PaymentService
         $response = curl_exec($ch);
         $info = curl_getinfo($ch);
         curl_close($ch);
+
         $response = json_decode($response);
 
         if ($info["http_code"] == 200) {
             $access_token = $response->access_token;
             $this->access_token = $access_token;
-
-
             return $access_token;
         } else {
             //throw new Exception("Invalid Consumer key or secret");
@@ -195,10 +193,15 @@ class PaymentService
         curl_setopt($ch, CURLOPT_URL, $this->base_url.'/oauth/v1/generate?grant_type=client_credentials');
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, array('Authorization: Basic '.$credentials, 'Content-Type: application/json'));
+        // Disable SSL verification for development
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
         $response = curl_exec($ch);
         $info = curl_getinfo($ch);
+
         curl_close($ch);
         $response = json_decode($response);
+
 
         if ($info["http_code"] == 200) {
             $stk_access_token = $response->access_token;
@@ -247,7 +250,7 @@ class PaymentService
         }
 
 
-        if ($access_token != '' || $access_token !== false) {
+        if ($access_token != '' && $access_token !== false) {
             $curl = curl_init();
             curl_setopt($curl, CURLOPT_URL, $url);
             curl_setopt($curl, CURLOPT_HTTPHEADER, array('Content-Type: application/json','Authorization: Bearer '.$access_token));
@@ -271,7 +274,7 @@ class PaymentService
             $access_token = $this->getStkAccessToken($stkconsumerkey,$stkconsumersecret);
 
 
-        if ($access_token !== '' || $access_token !== false) {
+        if ($access_token !== '' && $access_token !== false) {
             $curl = curl_init();
             curl_setopt($curl, CURLOPT_URL, $url);
             curl_setopt($curl, CURLOPT_HTTPHEADER, array('Content-Type: application/json','Authorization: Bearer '.$access_token));
@@ -279,11 +282,16 @@ class PaymentService
             curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($curl, CURLOPT_POST, true);
             curl_setopt($curl, CURLOPT_POSTFIELDS, $data);
+            // Disable SSL verification for development
+            curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, false);
 
             $response = curl_exec($curl);
+            $info = curl_getinfo($curl);
             curl_close($curl);
             return $response;
         } else {
+            \Log::error("Failed to get STK access token");
             return false;
         }
     }
@@ -293,7 +301,7 @@ class PaymentService
     {// Returns cURL response
         $access_token = $this->getB2CAccessToken($b2c_consumerkey,$b2c_consumersecret);
 
-        if ($access_token != '' || $access_token !== false) {
+        if ($access_token != '' && $access_token !== false) {
             $curl = curl_init();
             curl_setopt($curl, CURLOPT_URL, $url);
             curl_setopt($curl, CURLOPT_HTTPHEADER, array('Content-Type: application/json','Authorization: Bearer '.$access_token));
