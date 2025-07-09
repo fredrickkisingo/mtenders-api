@@ -18,7 +18,7 @@ class MPESAController extends Controller
     public function registerURL(){
         $mpesa = MPESA::registerC2bUrl();
     }
-    
+
 
     public function c2bConfirmation(Request $request)
     {
@@ -49,15 +49,13 @@ class MPESAController extends Controller
 
         Log::info($message);
     }
-    
+
     public function stkCallback(Request $request){
 
         $response = json_decode($request->getContent(), true);
 
-    
 
         $merchant_request_id = $response['Body']['stkCallback']['MerchantRequestID'];
-        // \Log::info($merchant_request_id);
 
         if($response['Body']['stkCallback']['ResultCode'] == 0){
 
@@ -76,7 +74,7 @@ class MPESAController extends Controller
         $exists = Payment::where('transaction_id', $merchant_request_id)->count();
 
         $existing_payment = Payment::where('transaction_id', $merchant_request_id)->first();
-       
+
 
         if ($exists == 0) {
             $payment = Payment::create([
@@ -105,7 +103,7 @@ class MPESAController extends Controller
             }
 
         }
-        
+
         }elseif($response['Body']['stkCallback']['ResultCode'] == 1032){
 
             //update the status to cancelled
@@ -148,42 +146,42 @@ class MPESAController extends Controller
 
     public function iprschceck(Request $request){
 
-       
+
         $url = "http://197.248.4.134/iprs/databyid?number=" . $request->id_number;
         $client = new Client();
-     
+
         try {
-  
+
             $res = $client->get($url, [
               'auth' => [
                 'nic',
                 'q9xZ#GKK'
               ]
             ]);
-      
+
              $response = json_decode($res->getBody()->getContents(), true);
-      
+
              \Log::info($response);
             if ($response['valid']) {
 
-                
+
 
             } else {
                 return response()->json('Search Failed');
             }
           } catch ( \Exception $e) {
-            
+
             \Log::error($e->getMessage());
 
 
             return response()->json($e->getMessage());
 
           } catch (\Exception $e) {
-           
+
             return response()->json($e->getMessage());
 
             Log::error($e->getMessage());
-      
+
         }
     }
 }
