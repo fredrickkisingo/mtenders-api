@@ -42,10 +42,11 @@ class PerformancebondsController extends Controller
     {
         $this->authorize('viewAny', Performancebond::class);
 
-        return Performancebond::filter()->select('performancebonds.id as performancebond_id', 'performancebonds.unique_id as performancebond_secret', 'tenders.addressee as tender_addressee', 'tenders.effective_date as tender_effective_date', 'tenders.period as tender_period', 'tenders.number as tender_number', 'tenders.amount as tender_amount', 'tenders.purpose as tender_purpose', 'counterparties.name as counterparty_name', 'companies.name as company_name', 'counterparties.postal_address as counter_party_postal_address', 'tenders.company_id as company_id', 'performancebonds.template_id as template_id', 'performancebonds.created_at as performancebond_created', 'performancebonds.charge as performancebond_charge', 'tenders.period as tender_period')
+        return Performancebond::filter()->select('performancebonds.id as performancebond_id', 'performancebonds.unique_id as performancebond_secret', 'tenders.addressee as tender_addressee', 'tenders.effective_date as tender_effective_date', 'tenders.period as tender_period', 'tenders.number as tender_number', 'tenders.amount as tender_amount', 'tenders.purpose as tender_purpose', 'counterparties.name as counterparty_name', 'companies.name as company_name', 'counterparties.postal_address as counter_party_postal_address', 'tenders.company_id as company_id', 'performancebonds.template_id as template_id', 'performancebonds.created_at as performancebond_created', 'performancebonds.charge as performancebond_charge', 'tenders.period as tender_period','performancebond.status as status')
             ->join('tenders', 'tenders.id', '=', 'performancebonds.tender_id')
             ->join('counterparties', 'counterparties.id', '=', 'tenders.counterparty_id')
             ->join('companies', 'companies.id', '=', 'tenders.company_id')
+            ->orderBy('performancebonds.created_at', 'desc')
             ->get();
     }
 
@@ -98,13 +99,13 @@ class PerformancebondsController extends Controller
         $total_charge = $this->getPerformancebondPricing($data['amount'], auth()->guard('api')->user()->role_id, $request->period);
 
         $tender = Tender::create([
-            'number' => $data['tender_number'], 
-            'purpose' => $data['tender_purpose'], 
-            'addressee' => $data['addressee'], 
-            'effective_date' => $data['start_date'], 
-            'amount' => $data['amount'], 
-            'period' => $data['period'], 
-            'company_id' => $data['company_id'], 
+            'number' => $data['tender_number'],
+            'purpose' => $data['tender_purpose'],
+            'addressee' => $data['addressee'],
+            'effective_date' => $data['start_date'],
+            'amount' => $data['amount'],
+            'period' => $data['period'],
+            'company_id' => $data['company_id'],
             'counterparty_id' => $data['counterparty_id']
         ]);
 
@@ -270,7 +271,7 @@ class PerformancebondsController extends Controller
         $this->authorize('update', $performancebond);
         $merchant_request_id = $request->merchant_request_id;
 
-       
+
         $payment = Payment::where('account', $request->account)->where('transaction_id', $merchant_request_id);
 
         if($payment->exists()) {
@@ -296,7 +297,7 @@ class PerformancebondsController extends Controller
             }
         } else {
             return 0;
-             
+
         }
     }
 
@@ -322,22 +323,22 @@ class PerformancebondsController extends Controller
         ])->save(public_path('requests') . '/' . $performancebond->unique_id . '.pdf');
 
         Mail::to([
-            'skanake@barakacredit.co.ke', 
-            'fjebii@barakacredit.co.ke', 
-            'mtenders2020@gmail.com', 
+            'skanake@barakacredit.co.ke',
+            'fjebii@barakacredit.co.ke',
+            'mtenders2020@gmail.com',
             'info@mtenders.co.ke'
         ])->queue(new PerformancebondRequested($performancebond, public_path('requests') . '/' . $performancebond->unique_id . '.pdf'));
     }
 
     public function initiatePayment(Request $request){
 
-      
+
         $phone_number=  $request->phone_number;
-        
+
         $unique_id = $request->unique_id;
 
         if (substr($phone_number, 0, 2) == "07" || substr($phone_number, 0, 1) == "01") {
-            
+
             $phone_number = "254" . substr($phone_number, 1);
 
         }elseif(substr($phone_number,0,2) == "+2"){
@@ -360,7 +361,7 @@ class PerformancebondsController extends Controller
         // make pending transaction
         switch ($response['ResponseCode']) {
             case 0:
-                
+
                 // transaction is pending
                 //carbon pass the time now
                 $date_time = Carbon::now();
@@ -390,8 +391,8 @@ class PerformancebondsController extends Controller
 
     }
 
-       
-       
+
+
        return  $response;
 
     }
