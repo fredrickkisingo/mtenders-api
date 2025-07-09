@@ -52,15 +52,13 @@ trait CalculatesPrice
         $performancebond_charge = $performancebond_charge_per_quarter * $quarters;
         //if performance bord charge_per_quarter is 0 also handle it accordingly
 
-        $performancebonds = $performancebond_charge > 0 ? $performancebond_charge >= 15000 ? $performancebond_charge : 15000 : 0;
+        $performancebonds = $performancebond_charge > 0 ? $performancebond_charge >= 15000 ? $performancebond_charge : 1 : 0;
 
-        $pricing = [
+        return [
             'performancebond_charge' => $performancebonds,
             'cash_cover' => $cash_cover,
             'total' => $performancebonds + $cash_cover
         ];
-
-        return $pricing;
     }
 
     public function calculateBidBondCharge($amount, $group_id,$user): array
