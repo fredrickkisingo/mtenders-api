@@ -52,15 +52,13 @@ trait CalculatesPrice
         $performancebond_charge = $performancebond_charge_per_quarter * $quarters;
         //if performance bord charge_per_quarter is 0 also handle it accordingly
 
-        $performancebonds = $performancebond_charge > 0 ? $performancebond_charge >= 15000 ? $performancebond_charge : 15000 : 0;
+        $performancebonds = $performancebond_charge > 0 ? $performancebond_charge >= 15000 ? $performancebond_charge : 1 : 0;
 
-        $pricing = [
+        return [
             'performancebond_charge' => $performancebonds,
             'cash_cover' => $cash_cover,
             'total' => $performancebonds + $cash_cover
         ];
-
-        return $pricing;
     }
 
     public function calculateBidBondCharge($amount, $group_id,$user): array
@@ -75,17 +73,17 @@ trait CalculatesPrice
         \Log::info($pricing);
 
         $upper_bound = null;
-            if(isset($upper_bound)){
-                $upper_bound = $pricing->upper_bound;
+        if(isset($upper_bound)){
+            $upper_bound = $pricing->upper_bound;
 
-            }
+        }
 
         if ($pricing) {
             if ($pricing->charge_type == 'fixed') {
                 if (isset($upper_bound) && $amount > $upper_bound) {
                     Mail::to('fredrickkisingo@gmail.com')->send(new HighAmountBidBondRequested(
-                         $amount,
-                          $user
+                        $amount,
+                        $user
                     ));
                 }
 
@@ -99,8 +97,8 @@ trait CalculatesPrice
 
             if (isset($upper_bound) && $amount > $upper_bound) {
                 Mail::to('fredrickkisingo@gmail.com')->send(new HighAmountBidBondRequested(
-                     $amount,
-                     $user
+                    $amount,
+                    $user
                 ));
             }
 
@@ -112,15 +110,15 @@ trait CalculatesPrice
         }
 
 
-            Mail::to('fredrickkisingo@gmail.com')->send(new \App\Mail\HighAmountBidBondRequested(
-                $amount,
-                 $user
-            ));
+        Mail::to('fredrickkisingo@gmail.com')->send(new \App\Mail\HighAmountBidBondRequested(
+            $amount,
+            $user
+        ));
 
-            return [
-                'upper_bound' => null,
-                'charge'=>  null
-            ];
+        return [
+            'upper_bound' => null,
+            'charge'=>  null
+        ];
     }
 
     public function getBidbondPricing($amount, $group_id,$user)
