@@ -42,7 +42,7 @@ class PerformancebondsController extends Controller
     {
         $this->authorize('viewAny', Performancebond::class);
 
-        return Performancebond::filter()->select('performancebonds.id as performancebond_id', 'performancebonds.unique_id as performancebond_secret', 'tenders.addressee as tender_addressee', 'tenders.effective_date as tender_effective_date', 'tenders.period as tender_period', 'tenders.number as tender_number', 'tenders.amount as tender_amount', 'tenders.purpose as tender_purpose', 'counterparties.name as counterparty_name', 'companies.name as company_name', 'counterparties.postal_address as counter_party_postal_address', 'tenders.company_id as company_id', 'performancebonds.template_id as template_id', 'performancebonds.created_at as performancebond_created', 'performancebonds.charge as performancebond_charge', 'tenders.period as tender_period','performancebond.status as status')
+        return Performancebond::filter()->select('performancebonds.id as performancebond_id', 'performancebonds.unique_id as performancebond_secret', 'tenders.addressee as tender_addressee', 'tenders.effective_date as tender_effective_date', 'tenders.period as tender_period', 'tenders.number as tender_number', 'tenders.amount as tender_amount', 'tenders.purpose as tender_purpose', 'counterparties.name as counterparty_name', 'companies.name as company_name', 'counterparties.postal_address as counter_party_postal_address', 'tenders.company_id as company_id', 'performancebonds.template_id as template_id', 'performancebonds.created_at as performancebond_created', 'performancebonds.charge as performancebond_charge', 'tenders.period as tender_period','performancebonds.status as status')
             ->join('tenders', 'tenders.id', '=', 'performancebonds.tender_id')
             ->join('counterparties', 'counterparties.id', '=', 'tenders.counterparty_id')
             ->join('companies', 'companies.id', '=', 'tenders.company_id')
@@ -230,7 +230,7 @@ class PerformancebondsController extends Controller
         $path = 'uploads/performancebonds/';
         $file_name = $performancebond->unique_id . '.' . $document->getClientOriginalExtension();
 
-        File::put(public_path($path . $file_name), $document);
+        File::put(public_path($path . $file_name), file_get_contents($document->getRealPath()));
 
         $performancebond->update([
             'status' => 'confirmed',
