@@ -232,7 +232,7 @@ class BidbondsController extends Controller
         $path = 'uploads/bidbonds/';
         $file_name = $bidbond->unique_id . '.' . $document->getClientOriginalExtension();
 
-        File::put(public_path($path . $file_name), $document);
+        File::put(public_path($path . $file_name), file_get_contents($document->getRealPath()));
 
         $bidbond->update([
             'status' => 'confirmed',

@@ -42,7 +42,7 @@ class CompanyAttachmentsController extends Controller
             'company_id' => 'required',
             'attachment' => 'required'
         ]);
-        
+
         $company = Company::findOrFail($request->company_id);
         $this->authorize('update', $company);
 
@@ -50,7 +50,7 @@ class CompanyAttachmentsController extends Controller
         $file = $request->attachment;
         $filename = uniqid() . '.' . $file->getClientOriginalExtension();
 
-        File::put(public_path($path . $filename), $request->attachment);
+        File::put(public_path($path . $filename), file_get_contents($request->attachment->getRealPath()));
 
         CompanyAttachment::create([
             'company_id' => $request->company_id,

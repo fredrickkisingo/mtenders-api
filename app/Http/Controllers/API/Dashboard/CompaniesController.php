@@ -74,7 +74,7 @@ class CompaniesController extends Controller
             $file = $request->company_resolution;
             $filename = uniqid() . '.' . $file->getClientOriginalExtension();
 
-            File::put(public_path($path . $filename), $request->company_resolution);
+            File::put(public_path($path . $filename), file_get_contents($request->company_resolution->getRealPath()));
 
             $company->attachments()->create([
                 'name' => 'company_resolution',
@@ -95,7 +95,7 @@ class CompaniesController extends Controller
     {
         $company = Company::where('unique_id', $id)->firstOrFail();
         $this->authorize('view', $company);
-        
+
         return $company->fullInfo();
     }
 

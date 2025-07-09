@@ -230,7 +230,7 @@ class PerformancebondsController extends Controller
         $path = 'uploads/performancebonds/';
         $file_name = $performancebond->unique_id . '.' . $document->getClientOriginalExtension();
 
-        File::put(public_path($path . $file_name), $document);
+        File::put(public_path($path . $file_name), file_get_contents($document->getRealPath()));
 
         $performancebond->update([
             'status' => 'confirmed',
