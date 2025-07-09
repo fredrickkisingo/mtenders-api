@@ -387,10 +387,20 @@ class BidbondsController extends Controller
 
 
 
+<<<<<<< HEAD
         $response =  $this->paymentService->initiateStk($request->amount, $phone_number,$phone_number);
 
         $response = json_decode($response);
         $response = $response->result->response;
+=======
+       $response =  $this->paymentService->initiateStk($request->amount, $phone_number);
+
+        \Log::info("stk push resp");
+        \Log::info($response);
+
+        $response = json_decode($response);
+       $response = $response->result->response;
+>>>>>>> cdc804f51ed914d152712becf52f402f22e129c8
 
         $response= json_decode($response,true);
 
