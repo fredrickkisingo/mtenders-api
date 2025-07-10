@@ -25,7 +25,7 @@ class QuotesController extends Controller
      */
     public function index()
     {
-        
+
     }
 
     /**
@@ -88,11 +88,13 @@ class QuotesController extends Controller
 
     private function bidbond($request)
     {
-        $pricing = $this->getBidbondPricing($request->amount, 2);
+
+        $pricing = $this->getBidbondPricing($request->amount, 2,null);
 
         $data = $request->all();
         $data['charge'] = ceil($pricing['total']);
         $data['type'] = 'bidbond';
+        $data['email']=$request->email;
         $data['counterparty_id'] = $request->counterparty;
         $quote = Quote::create($data);
 
@@ -109,7 +111,12 @@ class QuotesController extends Controller
 
     private function sendQuote($quote)
     {
-        Mail::to($quote->email)->queue(new MailQuote($quote));
+        \Log::info("quote");
+        \Log::info($quote->email);
+
+
+
+        Mail::to($quote->email)->send(new MailQuote($quote));
 
         dispatch(new SMSAlert($quote->phone_number, "Your quote for KES $quote->amount is KES $quote->charge"));
 
@@ -146,13 +153,13 @@ class QuotesController extends Controller
             ->where('lower_bound', '<=', $data['amount'])
             ->where('upper_bound', '>=', $data['amount'])
             ->first();
-            
+
         if ($pricing) {
             if ($pricing->charge_type == 'fixed') {
                 return (float) $pricing->cost;
             }
-            
-            return (float) round($pricing->cost * $data['amount'] / 100); 
+
+            return (float) round($pricing->cost * $data['amount'] / 100);
         }
 
         return null;
@@ -169,8 +176,8 @@ class QuotesController extends Controller
             if ($pricing->charge_type == 'fixed') {
                 return (float) $pricing->cost;
             }
-            
-            return (float) round($pricing->cost * $data['amount'] / 100); 
+
+            return (float) round($pricing->cost * $data['amount'] / 100);
             }
 
         return null;
