@@ -34,7 +34,7 @@ trait CalculatesPrice
 
 
         $performancebond_charge_per_quarter = $this->calculatePerformancebondCharge($amount, $role_id, $period);
-        $cash_cover = ceil($amount * 0.1);
+        $cash_cover = 1;
 
         if($period <= 90) {
             $quarters = 1;
