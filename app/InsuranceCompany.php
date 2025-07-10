@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class InsuranceCompany extends Model
 {
     protected $fillable = [
-        'name', 'email_address', 'unique_id'
+        'name', 'email_address', 'unique_id','physical_address','postal_address'
     ];
 
     protected $table='insurance_companies';
@@ -19,6 +19,8 @@ class InsuranceCompany extends Model
             'id' => $this->id,
             'email_address' => $this->email_address,
             'unique_id' => $this->unique_id,
+            'physical_address'=>$this->physical_address,
+            'postal_address'=>$this->postal_address
         ];
     }
 }
