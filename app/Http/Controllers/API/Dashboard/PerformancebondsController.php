@@ -220,17 +220,23 @@ class PerformancebondsController extends Controller
     public function uploadDocument(Request $request, $unique_id)
     {
         $request->validate([
-            'performancebond' => 'required'
+            'performancebond' => 'required|file'
         ]);
 
         $performancebond = Performancebond::where('unique_id', $unique_id)->firstOrFail();
         $this->authorize('upload', $performancebond);
 
-        $document = $request->performancebond;
-        $path = 'uploads/performancebonds/';
+        $document = $request->file('performancebond');
+        $path = public_path('uploads/performancebonds/');
         $file_name = $performancebond->unique_id . '.' . $document->getClientOriginalExtension();
 
-        File::put(public_path($path . $file_name), file_get_contents($document->getRealPath()));
+        // Ensure the directory exists
+        if (!File::exists($path)) {
+            File::makeDirectory($path, 0755, true);
+        }
+
+        // Store the file
+        File::put($path . $file_name, file_get_contents($document->getRealPath()));
 
         $performancebond->update([
             'status' => 'confirmed',
