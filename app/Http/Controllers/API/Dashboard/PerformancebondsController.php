@@ -229,18 +229,23 @@ class PerformancebondsController extends Controller
         $document = $request->file('performancebond');
         $path = public_path('uploads/performancebonds/');
         $file_name = $performancebond->unique_id . '.' . $document->getClientOriginalExtension();
+        $relativeUrl = 'uploads/performancebonds/' . $file_name;
+        $absolutePath = public_path($relativeUrl);
+
 
         // Ensure the directory exists
         if (!File::exists($path)) {
             File::makeDirectory($path, 0755, true);
         }
 
+        File::put($absolutePath, file_get_contents($document->getRealPath()));
+
         // Store the file
-        File::put($path . $file_name, file_get_contents($document->getRealPath()));
 
         $performancebond->update([
             'status' => 'confirmed',
-            'document' => $path . $file_name
+           'document' => $relativeUrl
+
         ]);
 
         return 1;
