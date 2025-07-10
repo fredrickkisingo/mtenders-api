@@ -80,7 +80,7 @@ trait CalculatesPrice
 
         if ($pricing) {
             if ($pricing->charge_type == 'fixed') {
-                if (isset($upper_bound) && $amount > $upper_bound) {
+                if (isset($upper_bound) && $amount > $upper_bound && $user != null) {
                     Mail::to('fredrickkisingo@gmail.com')->send(new HighAmountBidBondRequested(
                         $amount,
                         $user
@@ -121,7 +121,7 @@ trait CalculatesPrice
         ];
     }
 
-    public function getBidbondPricing($amount, $group_id,$user)
+    public function getBidbondPricing($amount, $group_id,$user=null)
     {
         $role_id = $group_id == 0 ? 2 : $group_id;
 

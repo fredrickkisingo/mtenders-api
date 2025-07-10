@@ -53,7 +53,7 @@ class QuotesController extends Controller
         ]);
 
         $bond_amount = $request->amount;
-   
+
         $data = ['amount' => $bond_amount];
 
         $role = Role::where('name', '=', 'customer')->first();
@@ -87,14 +87,12 @@ class QuotesController extends Controller
         $excise_charge = 0.2 * $bid_bond_charge;
         $indemnity_cost = Setting::where('option', 'indemnity_cost')->first()->value;
 
-        $pricing = [
+        return [
             'bid_bond_charge' => $bid_bond_charge,
             'excise_duty' => $excise_charge,
             'indemnity_cost' => $indemnity_cost,
             'total' => $bid_bond_charge + $excise_charge + $indemnity_cost
         ];
-
-        return $pricing;
     }
 
     private function getPricing($data)
