@@ -193,6 +193,7 @@ class PerformancebondsController extends Controller
             'todays_date'=> now()->format('jS F Y'),
             'counter_party_name' => $performancebond->tender->counterparty->name,
             'counter_party_postal_address' => $performancebond->tender->counterparty->postal_address,
+            'counter_party_physical_address' => $performancebond->tender->counterparty->physical_address ?? '',
             'tender_addressee' => $performancebond->tender->addressee,
             'tender_effective_date' => $performancebond->tender->effective_date->format('jS F Y'),
             'tender_expiry_date' => $performancebond->tender->expiry(),
@@ -202,6 +203,11 @@ class PerformancebondsController extends Controller
             'tender_purpose' => $performancebond->tender->purpose,
             'company_name' => $performancebond->tender->company->name,
             'company_postal_address' => $performancebond->tender->company->postal_address,
+            'company_physical_address' => $performancebond->tender->company->physical_address ?? '',
+            'bank_name' => '',
+            'bank_physical_address' => '',
+            'insurance_company_name' => '',
+            'insurance_company_physical_address' => '',
             'performancebond_reference' => $performancebond->unique_id
         ]);
     }

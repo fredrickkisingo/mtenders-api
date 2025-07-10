@@ -191,10 +191,21 @@ class BidbondsController extends Controller
         $numberToWords = new NumberToWords();
         $numberTransformer = $numberToWords->getNumberTransformer('en');
 
+        $bank = null;
+        if ($bidbond->bank_id) {
+            $bank = \App\Bank::find($bidbond->bank_id);
+        }
+
+        $insuranceCompany = null;
+        if ($bidbond->insurance_company_id) {
+            $insuranceCompany = \App\InsuranceCompany::find($bidbond->insurance_company_id);
+        }
+
         return view('bidbond_templates.' . $bidbond->template->unique_id)->with([
             'todays_date'=> now()->format('jS F Y'),
             'counter_party_name' => $bidbond->tender->counterparty->name,
             'counter_party_postal_address' => $bidbond->tender->counterparty->postal_address,
+            'counter_party_physical_address' => $bidbond->tender->counterparty->physical_address ?? '',
             'tender_addressee' => $bidbond->tender->addressee,
             'tender_effective_date' => $bidbond->tender->effective_date->format('jS F Y'),
             'tender_expiry_date' => $bidbond->tender->expiry(),
@@ -204,6 +215,11 @@ class BidbondsController extends Controller
             'tender_purpose' => $bidbond->tender->purpose,
             'company_name' => $bidbond->tender->company->name,
             'company_postal_address' => $bidbond->tender->company->postal_address,
+            'company_physical_address' => $bidbond->tender->company->physical_address ?? '',
+            'bank_name' => $bank ? $bank->name : '',
+            'bank_physical_address' => $bank ? $bank->physical_address ?? '' : '',
+            'insurance_company_name' => $insuranceCompany ? $insuranceCompany->name : '',
+            'insurance_company_physical_address' => $insuranceCompany ? $insuranceCompany->physical_address ?? '' : '',
             'bidbond_reference' => $bidbond->unique_id
         ]);
     }

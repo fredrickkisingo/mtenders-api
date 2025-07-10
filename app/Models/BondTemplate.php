@@ -14,9 +14,10 @@ class BondTemplate extends Model
     ];
 
     const PARAMS = [
-        'Todays Date' => 'todays_date',
-        'Counter Party Name' => 'counter_party_name',
-        'Counter Party Postal Address' =>'counter_party_postal_address',
+        "Today's Date" => 'todays_date',
+        'Procuring Entity Name' => 'counter_party_name',
+        'Procuring Entity Postal Address' =>'counter_party_postal_address',
+        'Procuring Entity Physical Address' =>'counter_party_physical_address',
         'Tender Addressee' => 'tender_addressee',
         'Tender Effective Date' =>'tender_effective_date',
         'Tender Expiry Date' => 'tender_expiry_date',
@@ -26,7 +27,13 @@ class BondTemplate extends Model
         'Tender Purpose' => 'tender_purpose',
         'Company Name' => 'company_name',
         'Company Postal Address' => 'company_postal_address',
-        'BidBond Reference' => 'bidbond_reference'
+        'BidBond Reference' => 'bidbond_reference',
+        'Company Physical Address' => 'company_physical_address',
+        'Bank Name' => 'bank_name',
+        'Bank Physical Address' => 'bank_physical_address',
+        'Insurance Company Name' => 'insurance_company_name',
+        'Insurance Company Physical Address' => 'insurance_company_physical_address',
+
     ];
 
     public function uniqueIdColumn()
