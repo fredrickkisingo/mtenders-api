@@ -72,6 +72,8 @@ class QuotesController extends Controller
         $data['counterparty_id'] = $request->counterparty;
         $data['performancebond_charge'] = $pricing['performancebond_charge'];
         $data['cash_cover'] = $pricing['cash_cover'];
+        $data['phone_number'] = $request->phone_number;
+        $data['email']=$request->email;
         $quote = Quote::create($data);
 
         $dat['total'] = ceil($pricing['total']);
@@ -111,10 +113,6 @@ class QuotesController extends Controller
 
     private function sendQuote($quote)
     {
-        \Log::info("quote");
-        \Log::info($quote->email);
-
-
 
         Mail::to($quote->email)->send(new MailQuote($quote));
 
