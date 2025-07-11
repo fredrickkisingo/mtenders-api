@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Log;
 use Knox\MPESA\Facades\MPESA;
 use App\Models\Performancebond;
+use App\Models\Bidbond;
 use Carbon\Carbon;
 use App\Payment;
 use GuzzleHttp\Client;
@@ -63,7 +64,19 @@ class MPESAController extends Controller
 
         Payment::where('transaction_id',$merchant_request_id)->update(['status'=>'paid']);
 
-        Performancebond::where('unique_id',$response['Body']['stkCallback']['CallbackMetadata']['Item'][4]['Value'])->update(['paid'=> true]);
+        // Check if either performance bond or bid bond exists with the unique id and update only the one that exists
+        $unique_id = $response['Body']['stkCallback']['CallbackMetadata']['Item'][4]['Value'];
+        // Convert unique_id to string to avoid numeric comparison issues
+        $unique_id_str = (string)$unique_id;
+
+        // Check if performance bond exists
+        if(Performancebond::where('unique_id', $unique_id_str)->exists()) {
+            Performancebond::where('unique_id', $unique_id_str)->update(['paid'=> true]);
+        }
+        // Check if bid bond exists
+        else if(Bidbond::where('unique_id', $unique_id_str)->exists()) {
+            Bidbond::where('unique_id', $unique_id_str)->update(['paid'=> true]);
+        }
         $mpesa_transaction_id = $response['Body']['stkCallback']['CallbackMetadata']['Item'][1]['Value'];
         $merchant_transaction_id = $response['Body']['stkCallback']['CallbackMetadata']['Item'][4]['Value'];
         $date_time = Carbon::parse($response['Body']['stkCallback']['CallbackMetadata']['Item'][3]['Value']);
@@ -94,7 +107,18 @@ class MPESAController extends Controller
 
                 Payment::where('transaction_id',$merchant_request_id)->update(['status'=>'paid']);
 
-                Performancebond::where('unique_id',$existing_payment->account)->update(['paid'=> true]);
+                // Check if either performance bond or bid bond exists with the unique id and update only the one that exists
+                // Convert unique_id to string to avoid numeric comparison issues
+                $unique_id_str = (string)$existing_payment->account;
+
+                // Check if performance bond exists
+                if(Performancebond::where('unique_id', $unique_id_str)->exists()) {
+                    Performancebond::where('unique_id', $unique_id_str)->update(['paid'=> true]);
+                }
+                // Check if bid bond exists
+                else if(Bidbond::where('unique_id', $unique_id_str)->exists()) {
+                    Bidbond::where('unique_id', $unique_id_str)->update(['paid'=> true]);
+                }
             }elseif($response['Body']['stkCallback']['ResultCode'] == 1032){
 
                 //update the status to cancelled
