@@ -34,3 +34,6 @@ Route::get('/mail', function() {
 
     return new App\Mail\Quote($quote);
 });
+
+// Bidbond verification route
+Route::get('/verify-bidbond/{unique_id}', 'BidbondVerificationController@verify');

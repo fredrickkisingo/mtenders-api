@@ -56,5 +56,12 @@
         <div class="header">
             @yield('content')
         </div>
+
+        @if(isset($qr_code_url))
+        <div class="qr-code">
+            <p>Scan to verify authenticity</p>
+            <img src="{{ $qr_code_url }}" alt="QR Code for verification">
+        </div>
+        @endif
     </body>
 </html>
