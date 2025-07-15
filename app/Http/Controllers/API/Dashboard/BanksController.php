@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API\Dashboard;
 
 use App\Http\Controllers\Controller;
 
+use App\Models\Company;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -21,6 +22,16 @@ class BanksController extends Controller
         }
 
         return 'B' . strtoupper($id);
+    }
+
+    public function  getBanksAndCompanies(): \Illuminate\Http\JsonResponse
+    {
+
+        return response()->json([
+            'banks'=>Bank::select('id','name')->get(),
+            'companies'=>Company::select('id','name')->get()
+        ]);
+
     }
 
     /**
@@ -60,7 +71,7 @@ class BanksController extends Controller
         $bank->save();
 
         return $bank;
-      
+
 
     }
 
