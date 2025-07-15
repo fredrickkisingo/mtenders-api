@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Log;
 use Knox\MPESA\Facades\MPESA;
 use App\Models\Performancebond;
+use App\Models\Bidbond;
 use Carbon\Carbon;
 use App\Payment;
 use GuzzleHttp\Client;
@@ -61,48 +62,71 @@ class MPESAController extends Controller
 
             //update the status to success
 
-        Payment::where('transaction_id',$merchant_request_id)->update(['status'=>'paid']);
+            Payment::where('transaction_id',$merchant_request_id)->update(['status'=>'paid']);
 
-        Performancebond::where('unique_id',$response['Body']['stkCallback']['CallbackMetadata']['Item'][4]['Value'])->update(['paid'=> true]);
-        $mpesa_transaction_id = $response['Body']['stkCallback']['CallbackMetadata']['Item'][1]['Value'];
-        $merchant_transaction_id = $response['Body']['stkCallback']['CallbackMetadata']['Item'][4]['Value'];
-        $date_time = Carbon::parse($response['Body']['stkCallback']['CallbackMetadata']['Item'][3]['Value']);
-        $amount = $response['Body']['stkCallback']['CallbackMetadata']['Item'][0]['Value'];
-        $phone = $response['Body']['stkCallback']['CallbackMetadata']['Item'][4]['Value'];
-        $payer = $response['Body']['stkCallback']['CallbackMetadata']['Item'][4]['Value'];
+            // Check if either performance bond or bid bond exists with the unique id and update only the one that exists
+            $unique_id = $response['Body']['stkCallback']['CallbackMetadata']['Item'][4]['Value'];
+            // Convert unique_id to string to avoid numeric comparison issues
+            $unique_id_str = (string)$unique_id;
 
-        $exists = Payment::where('transaction_id', $merchant_request_id)->count();
+            // Check if performance bond exists
+            if(Performancebond::where('unique_id', $unique_id_str)->exists()) {
+                Performancebond::where('unique_id', $unique_id_str)->update(['paid'=> true]);
+            }
+            // Check if bid bond exists
+            else if(Bidbond::where('unique_id', $unique_id_str)->exists()) {
+                Bidbond::where('unique_id', $unique_id_str)->update(['paid'=> true]);
+            }
+            $mpesa_transaction_id = $response['Body']['stkCallback']['CallbackMetadata']['Item'][1]['Value'];
+            $merchant_transaction_id = $response['Body']['stkCallback']['CallbackMetadata']['Item'][4]['Value'];
+            $date_time = Carbon::parse($response['Body']['stkCallback']['CallbackMetadata']['Item'][3]['Value']);
+            $amount = $response['Body']['stkCallback']['CallbackMetadata']['Item'][0]['Value'];
+            $phone = $response['Body']['stkCallback']['CallbackMetadata']['Item'][4]['Value'];
+            $payer = $response['Body']['stkCallback']['CallbackMetadata']['Item'][4]['Value'];
 
-        $existing_payment = Payment::where('transaction_id', $merchant_request_id)->first();
+            $exists = Payment::where('transaction_id', $merchant_request_id)->count();
+
+            $existing_payment = Payment::where('transaction_id', $merchant_request_id)->first();
 
 
-        if ($exists == 0) {
-            $payment = Payment::create([
-                'transaction_id' => $mpesa_transaction_id,
-                'date_time' => $date_time,
-                'amount' => $amount,
-                'phone' => $phone,
-                'payer' => $payer,
-                'status'=>'paid'
-            ]);
-        }else{
-            //here now update the status accordingly to the stk callback
+            if ($exists == 0) {
+                $payment = Payment::create([
+                    'transaction_id' => $mpesa_transaction_id,
+                    'date_time' => $date_time,
+                    'amount' => $amount,
+                    'phone' => $phone,
+                    'payer' => $payer,
+                    'status'=>'paid'
+                ]);
+            }else{
+                //here now update the status accordingly to the stk callback
 
-            if($response['Body']['stkCallback']['ResultCode'] == 0){
+                if($response['Body']['stkCallback']['ResultCode'] == 0){
 
-                //update the status to success
+                    //update the status to success
 
-                Payment::where('transaction_id',$merchant_request_id)->update(['status'=>'paid']);
+                    Payment::where('transaction_id',$merchant_request_id)->update(['status'=>'paid']);
 
-                Performancebond::where('unique_id',$existing_payment->account)->update(['paid'=> true]);
-            }elseif($response['Body']['stkCallback']['ResultCode'] == 1032){
+                    // Check if either performance bond or bid bond exists with the unique id and update only the one that exists
+                    // Convert unique_id to string to avoid numeric comparison issues
+                    $unique_id_str = (string)$existing_payment->account;
 
-                //update the status to cancelled
-                Payment::where('transaction_id',$mpesa_transaction_id)->update(['status'=>'cancelled']);
+                    // Check if performance bond exists
+                    if(Performancebond::where('unique_id', $unique_id_str)->exists()) {
+                        Performancebond::where('unique_id', $unique_id_str)->update(['paid'=> true]);
+                    }
+                    // Check if bid bond exists
+                    else if(Bidbond::where('unique_id', $unique_id_str)->exists()) {
+                        Bidbond::where('unique_id', $unique_id_str)->update(['paid'=> true]);
+                    }
+                }elseif($response['Body']['stkCallback']['ResultCode'] == 1032){
+
+                    //update the status to cancelled
+                    Payment::where('transaction_id',$mpesa_transaction_id)->update(['status'=>'cancelled']);
+
+                }
 
             }
-
-        }
 
         }elseif($response['Body']['stkCallback']['ResultCode'] == 1032){
 
@@ -153,15 +177,15 @@ class MPESAController extends Controller
         try {
 
             $res = $client->get($url, [
-              'auth' => [
-                'nic',
-                'q9xZ#GKK'
-              ]
+                'auth' => [
+                    'nic',
+                    'q9xZ#GKK'
+                ]
             ]);
 
-             $response = json_decode($res->getBody()->getContents(), true);
+            $response = json_decode($res->getBody()->getContents(), true);
 
-             \Log::info($response);
+            \Log::info($response);
             if ($response['valid']) {
 
 
@@ -169,14 +193,14 @@ class MPESAController extends Controller
             } else {
                 return response()->json('Search Failed');
             }
-          } catch ( \Exception $e) {
+        } catch ( \Exception $e) {
 
             \Log::error($e->getMessage());
 
 
             return response()->json($e->getMessage());
 
-          } catch (\Exception $e) {
+        } catch (\Exception $e) {
 
             return response()->json($e->getMessage());
 
