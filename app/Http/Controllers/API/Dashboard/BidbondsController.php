@@ -23,6 +23,7 @@ use App\Services\PaymentService;
 use Carbon\Carbon;
 use App\Jobs\SMSAlert;
 use App\Traits\CalculatesPrice;
+use GuzzleHttp\Client;
 
 class BidbondsController extends Controller
 {
@@ -203,6 +204,21 @@ class BidbondsController extends Controller
             $insuranceCompany = \App\InsuranceCompany::find($bidbond->insurance_company_id);
         }
 
+        // Generate verification URL
+        $verificationUrl = url("/verify-bidbond/{$bidbond->unique_id}");
+
+        // Generate QR code URL using QuickChart API
+        $qrCodeData = [
+            'reference' => $bidbond->unique_id,
+            'company' => $bidbond->tender->company->name,
+            'date' => now()->format('Y-m-d'),
+            'amount' => round($bidbond->tender->amount, 2),
+            'verify_url' => $verificationUrl
+        ];
+
+        // Use QuickChart API to generate QR code
+        $qrCodeUrl = "https://quickchart.io/qr?text=" . urlencode($verificationUrl) . "&size=150&margin=4";
+
         return view('bidbond_templates.' . $bidbond->template->unique_id)->with([
             'todays_date'=> now()->format('jS F Y'),
             'counter_party_name' => $bidbond->tender->counterparty->name,
@@ -222,7 +238,8 @@ class BidbondsController extends Controller
             'bank_physical_address' => $bank ? $bank->physical_address ?? '' : '',
             'insurance_company_name' => $insuranceCompany ? $insuranceCompany->name : '',
             'insurance_company_physical_address' => $insuranceCompany ? $insuranceCompany->physical_address ?? '' : '',
-            'bidbond_reference' => $bidbond->unique_id
+            'bidbond_reference' => $bidbond->unique_id,
+            'qr_code_url' => $qrCodeUrl
         ]);
     }
 
@@ -294,7 +311,7 @@ class BidbondsController extends Controller
 
         $payment = Payment::where('account', $request->account)->where('transaction_id', $merchant_request_id);
 
-        //commented out as the payment is not yet being received via mpesa as of the m
+        //payment is being received by mpesa.
         if($payment->exists()) {
 
             $payment_info= $payment->first();
@@ -305,7 +322,7 @@ class BidbondsController extends Controller
                     'status' => 'processing'
                 ]);
 
-                $this->sendSms($bidbond);
+//                $this->sendSms($bidbond);
                 $this->sendEmail($bidbond);
 
                 return 1;
@@ -327,6 +344,29 @@ class BidbondsController extends Controller
         $numberToWords = new NumberToWords();
         $numberTransformer = $numberToWords->getNumberTransformer('en');
 
+        // Generate verification URL
+        $verificationUrl = url("/verify-bidbond/{$bidbond->unique_id}");
+
+        // Generate QR code URL using QuickChart API
+        $qrCodeData = [
+            'reference' => $bidbond->unique_id,
+            'company' => $bidbond->tender->company->name,
+            'date' => now()->format('Y-m-d'),
+            'amount' => round($bidbond->tender->amount, 2),
+            'verify_url' => $verificationUrl
+        ];
+
+        // Use QuickChart API to generate QR code
+        $qrCodeUrl = "https://quickchart.io/qr?text=" . urlencode($verificationUrl) . "&size=150&margin=4";
+
+        // Ensure the requests directory exists
+        $requestsDir = public_path('requests');
+        if (!File::exists($requestsDir)) {
+            File::makeDirectory($requestsDir, 0755, true);
+        }
+
+        $pdfPath = $requestsDir . '\\' . $bidbond->unique_id . '.pdf';
+
         $pdf = PDF::loadView('bidbond_templates.' . $bidbond->template->unique_id, [
             'todays_date'=> now()->format('jS F Y'),
             'counter_party_name' => $bidbond->tender->counterparty->name,
@@ -340,15 +380,17 @@ class BidbondsController extends Controller
             'tender_purpose' => $bidbond->tender->purpose,
             'company_name' => $bidbond->tender->company->name,
             'company_postal_address' => $bidbond->tender->company->postal_address,
-            'bidbond_reference' => $bidbond->unique_id
-        ])->save(public_path('requests') . '/' . $bidbond->unique_id . '.pdf');
+            'bidbond_reference' => $bidbond->unique_id,
+            'qr_code_url' => $qrCodeUrl
+        ])->save($pdfPath);
 
+        \Log::info('Saving bid bond PDF to: ' . $pdfPath);
         \Log::info('Sending bid bond mail for: ' . $bidbond->unique_id);
 
         Mail::to([
             'kannet@barakacredit.co.ke',
             'fredrickkisingo@gmail.com',
-        ])->send(new BidbondRequested($bidbond, public_path('requests') . '/' . $bidbond->unique_id . '.pdf'));
+        ])->send(new BidbondRequested($bidbond, $pdfPath));
 
 
 //        send this mail now to the bank or insurance company
