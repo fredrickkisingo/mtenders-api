@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API\Dashboard;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Models\Company;
 use App\Models\Tender;
@@ -184,6 +185,7 @@ class BidbondsController extends Controller
         $bidbond = Bidbond::where('unique_id', $unique_id)->firstOrFail();
         $this->authorize('view', $bidbond);
 
+
         if(! $bidbond->paid) {
             return 0;
         }
@@ -283,7 +285,7 @@ class BidbondsController extends Controller
         ];
     }
 
-    public function confirmPayment(Request $request)
+    public function confirmPayment(Request $request): int
     {
 
         $bidbond = Bidbond::where('unique_id', $request->account)->first();
@@ -380,11 +382,21 @@ class BidbondsController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return JsonResponse
      */
     public function destroy($id)
     {
-        //
+        //if bid-bond does not exist return error message
+        $bidbond = Bidbond::where('unique_id', $id)->first();
+        if (!$bidbond) {
+            return response()->json(['error' => 'Bid-bond not found.'], 404);
+        }
+
+        $this->authorize('delete', $bidbond);
+
+        $bidbond->delete();
+        return response()->json(['message' => 'Bidbond deleted successfully.']);
+
     }
 
 

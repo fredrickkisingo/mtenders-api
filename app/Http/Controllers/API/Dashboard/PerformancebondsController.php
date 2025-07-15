@@ -323,10 +323,20 @@ class PerformancebondsController extends Controller
         $numberToWords = new NumberToWords();
         $numberTransformer = $numberToWords->getNumberTransformer('en');
 
+           $bank = null;
+        if ($performancebond->bank_id) {
+            $bank = \App\Bank::find($performancebond->bank_id);
+        }
+
+        $insuranceCompany = null;
+        if ($performancebond->insurance_company_id) {
+            $insuranceCompany = \App\InsuranceCompany::find($performancebond->insurance_company_id);
+        }
         $pdf = PDF::loadView('performancebond_templates.' . $performancebond->template->unique_id, [
             'todays_date'=> now()->format('jS F Y'),
             'counter_party_name' => $performancebond->tender->counterparty->name,
             'counter_party_postal_address' => $performancebond->tender->counterparty->postal_address,
+            'counter_party_physical_address' => $performancebond->tender->counterparty->physical_address ?? '',
             'tender_addressee' => $performancebond->tender->addressee,
             'tender_effective_date' => $performancebond->tender->effective_date->format('jS F Y'),
             'tender_expiry_date' => $performancebond->tender->expiry(),
@@ -336,6 +346,11 @@ class PerformancebondsController extends Controller
             'tender_purpose' => $performancebond->tender->purpose,
             'company_name' => $performancebond->tender->company->name,
             'company_postal_address' => $performancebond->tender->company->postal_address,
+            'company_physical_address' => $performancebond->tender->company->physical_address ?? '',
+            'bank_name' => $bank ? $bank->name : '',
+                   'bank_physical_address' => $bank ? $bank->physical_address ?? '' : '',
+                  'insurance_company_name' => $insuranceCompany ? $insuranceCompany->name : '',
+                        'insurance_company_physical_address' => $insuranceCompany ? $insuranceCompany->physical_address ?? '' : '',
             'performancebond_reference' => $performancebond->unique_id
         ])->save(public_path('requests') . '/' . $performancebond->unique_id . '.pdf');
 

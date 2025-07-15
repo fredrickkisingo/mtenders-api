@@ -26,6 +26,7 @@ Route::get('/clear', function() {
     Route::post('quote', 'QuotesController@store');
 
     Route::get('dashboard/companies/resolution', 'Dashboard\CompaniesController@resolution');
+        Route::get('bank-companies', 'Dashboard\BanksController@getBanksAndCompanies');
 
     Route::group(['middleware' => 'auth:api', 'prefix' => 'dashboard', 'namespace' => 'Dashboard'], function() {
 
@@ -54,6 +55,7 @@ Route::get('/clear', function() {
 
         Route::resource('companies', 'CompaniesController');
         Route::resource('banks', 'BanksController');
+
         Route::resource('insurance', 'InsuranceCompaniesController');
 
         Route::resource('company-directors', 'CompanyDirectorsController');

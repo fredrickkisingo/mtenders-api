@@ -74,6 +74,8 @@ class QuotesController extends Controller
         $data['cash_cover'] = $pricing['cash_cover'];
         $data['phone_number'] = $request->phone_number;
         $data['email']=$request->email;
+        $data['bank_id'] = isset($request->bank_id) ? $request->bank_id : null;
+        $data['insurance_company_id'] = isset($request->insurance_id) ? $request->insurance_id : null;
         $quote = Quote::create($data);
 
         $dat['total'] = ceil($pricing['total']);
@@ -98,6 +100,8 @@ class QuotesController extends Controller
         $data['type'] = 'bidbond';
         $data['email']=$request->email;
         $data['counterparty_id'] = $request->counterparty;
+        $data['bank_id'] = isset($request->bank_id) ? $request->bank_id : null;
+        $data['insurance_company_id'] = isset($request->insurance_id) ? $request->insurance_id : null;
         $quote = Quote::create($data);
 
         $dat['total'] = ceil($pricing['total']);
