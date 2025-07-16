@@ -227,6 +227,7 @@ class BidbondsController extends Controller
             'tender_addressee' => $bidbond->tender->addressee,
             'tender_effective_date' => $bidbond->tender->effective_date->format('jS F Y'),
             'tender_expiry_date' => $bidbond->tender->expiry(),
+            'tender_period_days' => $bidbond->tender->period_days ?? '',
             'tender_number' => $bidbond->tender->number,
             'tender_amount_number' => number_format(round($bidbond->tender->amount, 2)),
             'tender_amount_words' => ucwords($numberTransformer->toWords($bidbond->tender->amount)),
@@ -236,8 +237,10 @@ class BidbondsController extends Controller
             'company_physical_address' => $bidbond->tender->company->physical_address ?? '',
             'bank_name' => $bank ? $bank->name : '',
             'bank_physical_address' => $bank ? $bank->physical_address ?? '' : '',
+            'bank_postal_address' => $bank ? $bank->postal_address ?? '' : '',
             'insurance_company_name' => $insuranceCompany ? $insuranceCompany->name : '',
             'insurance_company_physical_address' => $insuranceCompany ? $insuranceCompany->physical_address ?? '' : '',
+            'insurance_company_postal_address' => $insuranceCompany ? $insuranceCompany->postal_address ?? '' : '',
             'bidbond_reference' => $bidbond->unique_id,
             'qr_code_url' => $qrCodeUrl
         ]);
@@ -344,6 +347,17 @@ class BidbondsController extends Controller
         $numberToWords = new NumberToWords();
         $numberTransformer = $numberToWords->getNumberTransformer('en');
 
+        // Get bank and insurance company information
+        $bank = null;
+        if ($bidbond->bank_id) {
+            $bank = \App\Bank::find($bidbond->bank_id);
+        }
+
+        $insuranceCompany = null;
+        if ($bidbond->insurance_company_id) {
+            $insuranceCompany = \App\InsuranceCompany::find($bidbond->insurance_company_id);
+        }
+
         // Generate verification URL
         $verificationUrl = url("/verify-bidbond/{$bidbond->unique_id}");
 
@@ -371,15 +385,24 @@ class BidbondsController extends Controller
             'todays_date'=> now()->format('jS F Y'),
             'counter_party_name' => $bidbond->tender->counterparty->name,
             'counter_party_postal_address' => $bidbond->tender->counterparty->postal_address,
+            'counter_party_physical_address' => $bidbond->tender->counterparty->physical_address ?? '',
             'tender_addressee' => $bidbond->tender->addressee,
             'tender_effective_date' => $bidbond->tender->effective_date->format('jS F Y'),
             'tender_expiry_date' => $bidbond->tender->expiry(),
+            'tender_period_days' => $bidbond->tender->period_days ?? '',
             'tender_number' => $bidbond->tender->number,
             'tender_amount_number' => round($bidbond->tender->amount, 2),
             'tender_amount_words' => ucwords($numberTransformer->toWords($bidbond->tender->amount)),
             'tender_purpose' => $bidbond->tender->purpose,
             'company_name' => $bidbond->tender->company->name,
             'company_postal_address' => $bidbond->tender->company->postal_address,
+            'company_physical_address' => $bidbond->tender->company->physical_address ?? '',
+            'bank_name' => $bank ? $bank->name : '',
+            'bank_physical_address' => $bank ? $bank->physical_address ?? '' : '',
+            'bank_postal_address' => $bank ? $bank->postal_address ?? '' : '',
+            'insurance_company_name' => $insuranceCompany ? $insuranceCompany->name : '',
+            'insurance_company_physical_address' => $insuranceCompany ? $insuranceCompany->physical_address ?? '' : '',
+            'insurance_company_postal_address' => $insuranceCompany ? $insuranceCompany->postal_address ?? '' : '',
             'bidbond_reference' => $bidbond->unique_id,
             'qr_code_url' => $qrCodeUrl
         ])->save($pdfPath);

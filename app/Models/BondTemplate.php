@@ -21,6 +21,7 @@ class BondTemplate extends Model
         'Tender Addressee' => 'tender_addressee',
         'Tender Effective Date' =>'tender_effective_date',
         'Tender Expiry Date' => 'tender_expiry_date',
+        'Tender Period Days' => 'tender_period_days',
         'Tender Number' => 'tender_number',
         'Tender Amount in Number' => 'tender_amount_number',
         'Tender Amount in Words' => 'tender_amount_words',
@@ -31,9 +32,10 @@ class BondTemplate extends Model
         'Company Physical Address' => 'company_physical_address',
         'Bank Name' => 'bank_name',
         'Bank Physical Address' => 'bank_physical_address',
+        'Bank Postal Address' => 'bank_postal_address',
         'Insurance Company Name' => 'insurance_company_name',
         'Insurance Company Physical Address' => 'insurance_company_physical_address',
-
+        'Insurance Company Postal Address' => 'insurance_company_postal_address',
     ];
 
     public function uniqueIdColumn()
