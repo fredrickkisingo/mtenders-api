@@ -60,17 +60,23 @@ class BondTemplatesController extends Controller
 
 		return $template;
     }
-    
+
     protected function generateTemplate($content, $name, $type)
 	{
-		str_replace("@extends('layouts.bidbond')", "", $content);
-		str_replace("@section('content')", "", $content);
-		str_replace( "@endsection", "", $content);
+		$content = str_replace("@extends('layouts.bidbond')", "", $content);
+		$content = str_replace("@section('content')", "", $content);
+		$content = str_replace("@endsection", "", $content);
 		$bidbond_content = "@extends('layouts.bond-templates') @section('content')" . $content . "@endsection";
 
-		$bidbond_file_path = resource_path() . '/views/' . $type . '_templates/' . $name . '.blade.php';
+		$template_dir = resource_path() . '/views/' . $type . '_templates';
+		$bidbond_file_path = $template_dir . '/' . $name . '.blade.php';
 
-		File::put( $bidbond_file_path, $bidbond_content);
+		// Ensure the directory exists
+		if (!File::exists($template_dir)) {
+			File::makeDirectory($template_dir, 0755, true);
+		}
+
+		File::put($bidbond_file_path, $bidbond_content);
 	}
 
     /**
