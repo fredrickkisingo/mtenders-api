@@ -56,6 +56,8 @@ class InsuranceCompaniesController extends Controller
         $insuranceCompany = new InsuranceCompany;
         $insuranceCompany->name = $request->name;
         $insuranceCompany->email_address = $request->email_address;
+        $insuranceCompany->physical_address = $request->physical_address;
+        $insuranceCompany->postal_address = $request->postal_address;
         $insuranceCompany->unique_id = $this->generateUniqueId();
         $insuranceCompany->save();
 
@@ -99,7 +101,11 @@ class InsuranceCompaniesController extends Controller
         $insuranceCompany = InsuranceCompany::find($id);
         $insuranceCompany->name = $request->name;
         $insuranceCompany->email_address = $request->email_address;
+        $insuranceCompany->physical_address = $request->physical_address;
+        $insuranceCompany->postal_address = $request->postal_address;
         $insuranceCompany->save();
+
+        return $insuranceCompany;
     }
 
     /**
