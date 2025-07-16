@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API\Dashboard;
 
 use App\Http\Controllers\Controller;
 
+use App\InsuranceCompany;
 use App\Models\Company;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -29,7 +30,7 @@ class BanksController extends Controller
 
         return response()->json([
             'banks'=>Bank::select('id','name')->get(),
-            'companies'=>Company::select('id','name')->get()
+            'companies'=>InsuranceCompany::select('id','name')->get()
         ]);
 
     }

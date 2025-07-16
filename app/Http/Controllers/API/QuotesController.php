@@ -127,6 +127,7 @@ class QuotesController extends Controller
 
     private function calculatePerformancePrice($data)
     {
+
         $performancebond_charge = $this->getPerformancePricing($data);
 
         $pricing = [
