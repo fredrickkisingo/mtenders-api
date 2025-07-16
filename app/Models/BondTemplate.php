@@ -36,6 +36,12 @@ class BondTemplate extends Model
         'Insurance Company Name' => 'insurance_company_name',
         'Insurance Company Physical Address' => 'insurance_company_physical_address',
         'Insurance Company Postal Address' => 'insurance_company_postal_address',
+        'Signature 1' => 'signature1',
+        'Signature 1 Name' => 'signature1_name',
+        'Signature 1 Title' => 'signature1_title',
+        'Signature 2' => 'signature2',
+        'Signature 2 Name' => 'signature2_name',
+        'Signature 2 Title' => 'signature2_title',
     ];
 
     public function uniqueIdColumn()

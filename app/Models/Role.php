@@ -25,7 +25,8 @@ class Role extends Model
         'quotes.view', 'quotes.store', 'quotes.update', 'quotes.destroy',
         'settings.view', 'settings.update',
         'bidbonds.download-preview', 'performancebonds.download-preview','banks.create', 'banks.view', 'banks.update', 'banks.destroy','banks.store',
-        'insurance-companies.create', 'insurance-companies.view', 'insurance-companies.update', 'insurance-companies.destroy','insurance-companies.store'
+        'insurance-companies.create', 'insurance-companies.view', 'insurance-companies.update', 'insurance-companies.destroy','insurance-companies.store',
+        'signatures.index','signatures.create','signatures.view','signatures.store','signatures.update','signatures.destroy',
     ];
 
     public function parse()

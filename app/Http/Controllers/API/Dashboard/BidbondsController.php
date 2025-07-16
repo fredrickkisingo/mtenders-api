@@ -10,6 +10,7 @@ use App\Models\Tender;
 use App\Models\Counterparty;
 use App\Models\Bidbond;
 use App\Models\BondTemplate;
+use App\Models\Signature;
 use App\Payment;
 use App\Bank;
 use App\InsuranceCompany;
@@ -219,6 +220,10 @@ class BidbondsController extends Controller
         // Use QuickChart API to generate QR code
         $qrCodeUrl = "https://quickchart.io/qr?text=" . urlencode($verificationUrl) . "&size=150&margin=4";
 
+        // Get signatures
+        $signature1 = Signature::where('type', 'signature1')->latest()->first();
+        $signature2 = Signature::where('type', 'signature2')->latest()->first();
+
         return view('bidbond_templates.' . $bidbond->template->unique_id)->with([
             'todays_date'=> now()->format('jS F Y'),
             'counter_party_name' => $bidbond->tender->counterparty->name,
@@ -242,7 +247,13 @@ class BidbondsController extends Controller
             'insurance_company_physical_address' => $insuranceCompany ? $insuranceCompany->physical_address ?? '' : '',
             'insurance_company_postal_address' => $insuranceCompany ? $insuranceCompany->postal_address ?? '' : '',
             'bidbond_reference' => $bidbond->unique_id,
-            'qr_code_url' => $qrCodeUrl
+            'qr_code_url' => $qrCodeUrl,
+            'signature1' => $signature1 ? asset($signature1->path) : '',
+            'signature1_name' => $signature1 ? $signature1->title : '',
+            'signature1_title' => $signature1 ? $signature1->title : '',
+            'signature2' => $signature2 ? asset($signature2->path) : '',
+            'signature2_name' => $signature2 ? $signature2->title : '',
+            'signature2_title' => $signature2 ? $signature2->title : ''
         ]);
     }
 
@@ -373,6 +384,10 @@ class BidbondsController extends Controller
         // Use QuickChart API to generate QR code
         $qrCodeUrl = "https://quickchart.io/qr?text=" . urlencode($verificationUrl) . "&size=150&margin=4";
 
+        // Get signatures
+        $signature1 = Signature::where('type', 'signature1')->latest()->first();
+        $signature2 = Signature::where('type', 'signature2')->latest()->first();
+
         // Ensure the requests directory exists
         $requestsDir = public_path('requests');
         if (!File::exists($requestsDir)) {
@@ -404,7 +419,13 @@ class BidbondsController extends Controller
             'insurance_company_physical_address' => $insuranceCompany ? $insuranceCompany->physical_address ?? '' : '',
             'insurance_company_postal_address' => $insuranceCompany ? $insuranceCompany->postal_address ?? '' : '',
             'bidbond_reference' => $bidbond->unique_id,
-            'qr_code_url' => $qrCodeUrl
+            'qr_code_url' => $qrCodeUrl,
+            'signature1' => $signature1 ? asset($signature1->path) : '',
+            'signature1_name' => $signature1 ? $signature1->title : '',
+            'signature1_title' => $signature1 ? $signature1->title : '',
+            'signature2' => $signature2 ? asset($signature2->path) : '',
+            'signature2_name' => $signature2 ? $signature2->title : '',
+            'signature2_title' => $signature2 ? $signature2->title : ''
         ])->save($pdfPath);
 
         \Log::info('Saving bid bond PDF to: ' . $pdfPath);
