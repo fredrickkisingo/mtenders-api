@@ -56,6 +56,8 @@ Route::get('/clear', function() {
         Route::resource('companies', 'CompaniesController');
         Route::resource('banks', 'BanksController');
 
+        Route::resource('signatures', 'SignaturesController');
+
         Route::resource('insurance', 'InsuranceCompaniesController');
 
         Route::resource('company-directors', 'CompanyDirectorsController');

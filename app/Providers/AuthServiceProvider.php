@@ -24,7 +24,8 @@ class AuthServiceProvider extends ServiceProvider
         'App\Models\Quote' => 'App\Policies\QuotePolicy',
         'App\Models\Role' => 'App\Policies\RolePolicy',
         'App\Models\User' => 'App\Policies\UserPolicy',
-        'App\Models\Setting' => 'App\Policies\SettingPolicy'
+        'App\Models\Setting' => 'App\Policies\SettingPolicy',
+        'App\Models\Signature' => 'App\Policies\SignaturePolicy'
     ];
 
     /**

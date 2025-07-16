@@ -9,6 +9,7 @@ use App\Models\Tender;
 use App\Models\Counterparty;
 use App\Models\Performancebond;
 use App\Models\BondTemplate;
+use App\Models\Signature;
 use App\Payment;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\File;
@@ -141,7 +142,7 @@ class PerformancebondsController extends Controller
 
     public function templates()
     {
-        return BondTemplate::where('type', 'performancebond')->map(function($template) {
+        return BondTemplate::where('type', 'bidbond')->map(function($template) {
             return $template->parse();
         });
     }
@@ -200,7 +201,11 @@ class PerformancebondsController extends Controller
             $insuranceCompany = \App\InsuranceCompany::find($performancebond->insurance_company_id);
         }
 
-        return view('performancebond_templates.' . $performancebond->template->unique_id)->with([
+        // Get signatures
+        $signature1 = Signature::where('type', 'signature1')->latest()->first();
+        $signature2 = Signature::where('type', 'signature2')->latest()->first();
+
+        return view('bidbond_templates.' . $performancebond->template->unique_id)->with([
             'todays_date'=> now()->format('jS F Y'),
             'counter_party_name' => $performancebond->tender->counterparty->name,
             'counter_party_postal_address' => $performancebond->tender->counterparty->postal_address,
@@ -222,7 +227,13 @@ class PerformancebondsController extends Controller
             'insurance_company_name' => $insuranceCompany ? $insuranceCompany->name : '',
             'insurance_company_physical_address' => $insuranceCompany ? $insuranceCompany->physical_address ?? '' : '',
             'insurance_company_postal_address' => $insuranceCompany ? $insuranceCompany->postal_address ?? '' : '',
-            'performancebond_reference' => $performancebond->unique_id
+            'performancebond_reference' => $performancebond->unique_id,
+            'signature1' => $signature1 ? asset($signature1->path) : '',
+            'signature1_name' => $signature1 ? $signature1->title : '',
+            'signature1_title' => $signature1 ? $signature1->title : '',
+            'signature2' => $signature2 ? asset($signature2->path) : '',
+            'signature2_name' => $signature2 ? $signature2->title : '',
+            'signature2_title' => $signature2 ? $signature2->title : ''
         ]);
     }
 
@@ -346,7 +357,12 @@ class PerformancebondsController extends Controller
         if ($performancebond->insurance_company_id) {
             $insuranceCompany = \App\InsuranceCompany::find($performancebond->insurance_company_id);
         }
-        $pdf = PDF::loadView('performancebond_templates.' . $performancebond->template->unique_id, [
+
+        // Get signatures
+        $signature1 = Signature::where('type', 'signature1')->latest()->first();
+        $signature2 = Signature::where('type', 'signature2')->latest()->first();
+
+        $pdf = PDF::loadView('bidbond_templates.' . $performancebond->template->unique_id, [
             'todays_date'=> now()->format('jS F Y'),
             'counter_party_name' => $performancebond->tender->counterparty->name,
             'counter_party_postal_address' => $performancebond->tender->counterparty->postal_address,
@@ -368,7 +384,13 @@ class PerformancebondsController extends Controller
             'insurance_company_name' => $insuranceCompany ? $insuranceCompany->name : '',
             'insurance_company_physical_address' => $insuranceCompany ? $insuranceCompany->physical_address ?? '' : '',
             'insurance_company_postal_address' => $insuranceCompany ? $insuranceCompany->postal_address ?? '' : '',
-            'performancebond_reference' => $performancebond->unique_id
+            'performancebond_reference' => $performancebond->unique_id,
+            'signature1' => $signature1 ? asset($signature1->path) : '',
+            'signature1_name' => $signature1 ? $signature1->title : '',
+            'signature1_title' => $signature1 ? $signature1->title : '',
+            'signature2' => $signature2 ? asset($signature2->path) : '',
+            'signature2_name' => $signature2 ? $signature2->title : '',
+            'signature2_title' => $signature2 ? $signature2->title : ''
         ])->save(public_path('requests') . '/' . $performancebond->unique_id . '.pdf');
 
         Mail::to([
