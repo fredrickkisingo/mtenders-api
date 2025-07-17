@@ -110,7 +110,7 @@ class BanksController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $bank = Bank::where('unique_id',$id)->first();
+        $bank = Bank::find($id);
         $bank->name = $request->name;
         $bank->email_address = $request->email_address;
         $bank->postal_address = $request->postal_address;
