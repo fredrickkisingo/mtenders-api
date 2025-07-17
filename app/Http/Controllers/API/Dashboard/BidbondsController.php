@@ -14,6 +14,7 @@ use App\Models\Signature;
 use App\Payment;
 use App\Bank;
 use App\InsuranceCompany;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\File;
 use Barryvdh\DomPDF\Facade as PDF;
@@ -46,7 +47,17 @@ class BidbondsController extends Controller
     {
         $this->authorize('viewAny', Bidbond::class);
 
-        return Bidbond::filter()->select('bidbonds.id as bidbond_id', 'bidbonds.unique_id as bidbond_secret', 'tenders.addressee as tender_addressee', 'tenders.effective_date as tender_effective_date', 'tenders.period as tender_period', 'tenders.number as tender_number', 'tenders.amount as tender_amount', 'tenders.purpose as tender_purpose', 'counterparties.name as counterparty_name', 'companies.name as company_name', 'counterparties.postal_address as counter_party_postal_address', 'tenders.company_id as company_id', 'bidbonds.template_id as template_id', 'bidbonds.created_at as bidbond_created', 'bidbonds.charge as bidbond_charge', 'tenders.period as tender_period','bidbonds.status as status')
+        return Bidbond::filter()->select('bidbonds.id as bidbond_id', 'bidbonds.unique_id as bidbond_secret',
+            'tenders.addressee as tender_addressee',
+            'tenders.effective_date as tender_effective_date',
+            'tenders.period as tender_period',
+            'tenders.number as tender_number', 'tenders.amount as tender_amount',
+            'tenders.purpose as tender_purpose', 'counterparties.name as counterparty_name',
+            'companies.name as company_name', 'counterparties.postal_address as counter_party_postal_address',
+            'tenders.company_id as company_id', 'bidbonds.template_id as template_id',
+            'bidbonds.created_at as bidbond_created', 'bidbonds.charge as bidbond_charge',
+            DB::raw("DATE_ADD(tenders.effective_date, INTERVAL CAST(tenders.period AS UNSIGNED) DAY) as tender_expiry_date"),
+            'tenders.period as tender_period','bidbonds.status as status')
             ->join('tenders', 'tenders.id', '=', 'bidbonds.tender_id')
             ->join('counterparties', 'counterparties.id', '=', 'tenders.counterparty_id')
             ->join('companies', 'companies.id', '=', 'tenders.company_id')
