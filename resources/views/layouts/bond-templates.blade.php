@@ -88,10 +88,10 @@
                 @if(!empty($signature1))
                     <div class="signatory-row">
                         <div class="signatory-title">
-                            <p>{{ $signature1->title }}</p>
+                            <p>{{ $signature1_title }}</p>
                         </div>
                         <div class="signatory-signature">
-                            <img src="{{ asset($signature1->path) }}" alt="Signature 1">
+                            <img src="{{ asset($signature1) }}" alt="Signature 1">
                             <div class="signature-line"></div>
                         </div>
                     </div>
@@ -100,10 +100,10 @@
                 @if(!empty($signature2))
                     <div class="signatory-row">
                         <div class="signatory-title">
-                            <p>{{ $signature2->title }}</p>
+                            <p>{{ $signature2_title }}</p>
                         </div>
                         <div class="signatory-signature">
-                            <img src="{{ asset($signature2->path) }}" alt="Signature 2">
+                            <img src="{{ asset($signature2) }}" alt="Signature 2">
                             <div class="signature-line"></div>
                         </div>
                     </div>
