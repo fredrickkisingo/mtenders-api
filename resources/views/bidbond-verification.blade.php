@@ -135,7 +135,7 @@
 
         <div class="footer">
             <p>This verification was performed on {{ date('jS F Y') }} at {{ date('h:i A') }}.</p>
-            <p>If you have any questions, please contact our support team.</p>
+            <p>If you have any questions, please contact our support team. <a href="mailto:kannet@barakacredit.co.ke">kannet@barakacredit.co.ke</a></p>
         </div>
     </div>
 </body>

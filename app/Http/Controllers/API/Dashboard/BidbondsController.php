@@ -197,12 +197,12 @@ class BidbondsController extends Controller
 
         $bank = null;
         if ($bidbond->bank_id) {
-            $bank = \App\Bank::find($bidbond->bank_id);
+            $bank = \App\Bank::where('unique_id',$bidbond->bank_id)->first();
         }
 
         $insuranceCompany = null;
         if ($bidbond->insurance_company_id) {
-            $insuranceCompany = \App\InsuranceCompany::find($bidbond->insurance_company_id);
+            $insuranceCompany = \App\InsuranceCompany::where('unique_id',$bidbond->insurance_company_id)->first();
         }
 
         // Generate verification URL
@@ -360,14 +360,17 @@ class BidbondsController extends Controller
 
         // Get bank and insurance company information
         $bank = null;
+
         if ($bidbond->bank_id) {
-            $bank = \App\Bank::find($bidbond->bank_id);
+            $bank = \App\Bank::where('unique_id',$bidbond->bank_id)->first();
         }
 
         $insuranceCompany = null;
         if ($bidbond->insurance_company_id) {
-            $insuranceCompany = \App\InsuranceCompany::find($bidbond->insurance_company_id);
+            $insuranceCompany = \App\InsuranceCompany::where('unique_id',$bidbond->insurance_company_id)->first();
         }
+        $insuranceCompany = null;
+
 
         // Generate verification URL
         $verificationUrl = url("/verify-bidbond/{$bidbond->unique_id}");
