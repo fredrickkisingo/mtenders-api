@@ -28,18 +28,43 @@
             }
 
             .signatories {
-                display: block;
                 margin-top: 50px;
+                display: flex;
+                flex-direction: column;
+                gap: 30px;
             }
-            .signatories .float-right {
-                float: right;
+
+            .signatory-row {
+                display: flex;
+                align-items: flex-end;
+                justify-content: space-between;
             }
-            .signatories .float-left {
-                float: left;
+
+            .signatory-title {
+                width: 50%;
+                font-size: 14px;
+                font-weight: bold;
+                text-align: left;
             }
-            .signatories img {
+
+            .signatory-signature {
+                width: 45%;
+                text-align: center;
+            }
+
+            .signatory-signature img {
                 height: 50px;
+                display: block;
+                margin: 0 auto;
             }
+
+            .signature-line {
+                width: 100%;
+                height: 1px;
+                background-color: #000;
+                margin-top: 5px;
+            }
+
 
             .qr-code {
                 text-align: center;
@@ -61,18 +86,26 @@
         @if(!empty($signature1) || !empty($signature2))
             <div class="signatories">
                 @if(!empty($signature1))
-                    <div class="signatory">
-                        <img src="{{ asset($signature1->path) }}" alt="Signature 1">
-                        <p><strong>{{ $signature1->title }}</strong></p>
-                        <p>{{ $signature1->title }}</p>
+                    <div class="signatory-row">
+                        <div class="signatory-title">
+                            <p>{{ $signature1->title }}</p>
+                        </div>
+                        <div class="signatory-signature">
+                            <img src="{{ asset($signature1->path) }}" alt="Signature 1">
+                            <div class="signature-line"></div>
+                        </div>
                     </div>
                 @endif
 
                 @if(!empty($signature2))
-                    <div class="signatory">
-                        <img src="{{ asset($signature2->path) }}" alt="Signature 2">
-                        <p><strong>{{ $signature2->title }}</strong></p>
-                        <p>{{ $signature2->title }}</p>
+                    <div class="signatory-row">
+                        <div class="signatory-title">
+                            <p>{{ $signature2->title }}</p>
+                        </div>
+                        <div class="signatory-signature">
+                            <img src="{{ asset($signature2->path) }}" alt="Signature 2">
+                            <div class="signature-line"></div>
+                        </div>
                     </div>
                 @endif
             </div>
