@@ -243,7 +243,7 @@ class BidbondsController extends Controller
             'tender_addressee' => $bidbond->tender->addressee,
             'tender_effective_date' => $bidbond->tender->effective_date->format('jS F Y'),
             'tender_expiry_date' => $bidbond->tender->expiry(),
-            'tender_period_days' => $bidbond->tender->period_days ?? '',
+            'tender_period_days' => $bidbond->tender->period ?? '',
             'tender_number' => $bidbond->tender->number,
             'tender_amount_number' => number_format(round($bidbond->tender->amount, 2)),
             'tender_amount_words' => ucwords($numberTransformer->toWords($bidbond->tender->amount)),
