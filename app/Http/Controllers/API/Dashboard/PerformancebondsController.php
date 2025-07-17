@@ -193,12 +193,12 @@ class PerformancebondsController extends Controller
         // Get bank and insurance company information
         $bank = null;
         if ($performancebond->bank_id) {
-            $bank = \App\Bank::find($performancebond->bank_id);
+            $bank = \App\Bank::where('unique_id',$performancebond->bank_id)->first();
         }
 
         $insuranceCompany = null;
         if ($performancebond->insurance_company_id) {
-            $insuranceCompany = \App\InsuranceCompany::find($performancebond->insurance_company_id);
+            $insuranceCompany = \App\InsuranceCompany::where('unique_id',$performancebond->insurance_company_id)->first();
         }
 
         // Get signatures
@@ -213,7 +213,7 @@ class PerformancebondsController extends Controller
             'tender_addressee' => $performancebond->tender->addressee,
             'tender_effective_date' => $performancebond->tender->effective_date->format('jS F Y'),
             'tender_expiry_date' => $performancebond->tender->expiry(),
-            'tender_period_days' => $performancebond->tender->period_days ?? '',
+            'tender_period_days' => $performancebond->tender->period ?? '',
             'tender_number' => $performancebond->tender->number,
             'tender_amount_number' => number_format(round($performancebond->tender->amount, 2)),
             'tender_amount_words' => $numberTransformer->toWords($performancebond->tender->amount),
@@ -350,13 +350,14 @@ class PerformancebondsController extends Controller
 
            $bank = null;
         if ($performancebond->bank_id) {
-            $bank = \App\Bank::find($performancebond->bank_id);
+            $bank = \App\Bank::where('unique_id',$performancebond->bank_id)->first();
         }
 
         $insuranceCompany = null;
         if ($performancebond->insurance_company_id) {
-            $insuranceCompany = \App\InsuranceCompany::find($performancebond->insurance_company_id);
+            $insuranceCompany = \App\InsuranceCompany::where('unique_id',$performancebond->insurance_company_id)->first();
         }
+
 
         // Get signatures
         $signature1 = Signature::where('type', 'signature1')->latest()->first();
