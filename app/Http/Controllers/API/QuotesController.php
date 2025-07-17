@@ -48,8 +48,8 @@ class QuotesController extends Controller
     {
         $request->validate([
             'email' => 'required|email',
-            'amount' => 'required|numeric|min:50,000|max:5000000',
-            'tenure' => 'required|in:30,60,90,120,150,180,210,365',
+            'amount' => 'required',
+            'tenure' => 'required',
             'counterparty' => 'required',
             'type' => 'required',
             'phone_number' => 'required'
