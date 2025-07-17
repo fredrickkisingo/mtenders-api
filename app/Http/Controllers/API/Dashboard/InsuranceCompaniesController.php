@@ -98,7 +98,7 @@ class InsuranceCompaniesController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $insuranceCompany = InsuranceCompany::where('unique_id',$id)->first();
+        $insuranceCompany = InsuranceCompany::find($id);
         $insuranceCompany->name = $request->name;
         $insuranceCompany->email_address = $request->email_address;
         $insuranceCompany->physical_address = $request->physical_address;
