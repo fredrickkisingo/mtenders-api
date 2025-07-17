@@ -369,7 +369,6 @@ class BidbondsController extends Controller
         if ($bidbond->insurance_company_id) {
             $insuranceCompany = \App\InsuranceCompany::where('unique_id',$bidbond->insurance_company_id)->first();
         }
-        $insuranceCompany = null;
 
 
         // Generate verification URL
@@ -431,8 +430,7 @@ class BidbondsController extends Controller
             'signature2_title' => $signature2 ? $signature2->title : ''
         ])->save($pdfPath);
 
-        \Log::info('Saving bid bond PDF to: ' . $pdfPath);
-        \Log::info('Sending bid bond mail for: ' . $bidbond->unique_id);
+
 
         Mail::to([
             'kannet@barakacredit.co.ke',
