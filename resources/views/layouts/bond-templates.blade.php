@@ -57,11 +57,31 @@
             @yield('content')
         </div>
 
+        {{-- Signatories --}}
+        @if(!empty($signature1) || !empty($signature2))
+            <div class="signatories">
+                @if(!empty($signature1))
+                    <div class="signatory">
+                        <img src="{{ asset($signature1->path) }}" alt="Signature 1">
+                        <p><strong>{{ $signature1->title }}</strong></p>
+                        <p>{{ $signature1->title }}</p>
+                    </div>
+                @endif
+
+                @if(!empty($signature2))
+                    <div class="signatory">
+                        <img src="{{ asset($signature2->path) }}" alt="Signature 2">
+                        <p><strong>{{ $signature2->title }}</strong></p>
+                        <p>{{ $signature2->title }}</p>
+                    </div>
+                @endif
+            </div>
+        @endif
         @if(isset($qr_code_url))
-        <div class="qr-code">
-            <p>Scan to verify authenticity</p>
-            <img src="{{ $qr_code_url }}" alt="QR Code for verification">
-        </div>
+            <div class="qr-code">
+                <p>Scan to verify authenticity</p>
+                <img src="{{ $qr_code_url }}" alt="QR Code for verification">
+            </div>
         @endif
     </body>
 </html>
