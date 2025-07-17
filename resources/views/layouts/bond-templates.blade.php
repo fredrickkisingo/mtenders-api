@@ -67,6 +67,7 @@
 
 
             .qr-code {
+                margin-top: 10px;
                 text-align: center;
                 display: block;
             }
