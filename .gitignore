@@ -14,3 +14,5 @@ yarn-error.log
 /public/requests
 /resources/views/bidbond_templates
 /resources/views/performancebond_templates
+/public/uploads/bidbonds/BIAABE.pdf
+!/public/uploads/signatures/

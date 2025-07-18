@@ -72,6 +72,8 @@ Route::get('/clear', function() {
         Route::get('bidbonds/{id}/view', 'BidbondsController@view');
         Route::get('bidbonds/{id}/document', 'BidbondsController@getDocument');
         Route::post('bidbonds/{id}/document', 'BidbondsController@uploadDocument');
+        Route::get('bidbonds/{id}/download-pdf', 'BidbondsController@downloadBidbondPdf');
+        Route::post('bidbonds/{id}/decline', 'BidbondsController@decline');
         Route::resource('bidbonds', 'BidbondsController');
 
         Route::post('performancebonds/get-payment', 'PerformancebondsController@getPaymentInfo');
