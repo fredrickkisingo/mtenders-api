@@ -40,7 +40,7 @@ class SignaturesController extends Controller
             'type' => 'required|in:signature1,signature2'
         ]);
 
-        $path = 'uploads' . DIRECTORY_SEPARATOR . 'signatures' . DIRECTORY_SEPARATOR;
+        $path = 'uploads/signatures/';
         $file = $request->signature;
         $filename = uniqid() . '.' . $file->getClientOriginalExtension();
 
@@ -50,7 +50,7 @@ class SignaturesController extends Controller
         }
 
         // Save the file
-        File::put($fullPath . $filename, file_get_contents($request->signature->getRealPath()));
+        File::put(public_path($path . $filename), file_get_contents($request->signature->getRealPath()));
 
         // Create signature record
         $signature = Signature::create([
@@ -109,21 +109,12 @@ class SignaturesController extends Controller
                 File::delete(public_path($signature->path));
             }
 
-            $path = 'uploads' . DIRECTORY_SEPARATOR . 'signatures' . DIRECTORY_SEPARATOR;
+            $path = 'uploads/signatures/';
             $file = $request->signature;
             $filename = uniqid() . '.' . $file->getClientOriginalExtension();
 
-            // Ensure directory exists
-            $fullPath = public_path($path);
-            if (!File::exists($fullPath)) {
-                File::makeDirectory($fullPath, 0755, true);
-            } else {
-                // Make sure the directory is writable by the web server but not by everyone
-                chmod($fullPath, 0755);
-            }
-
             // Save the new file
-            File::put($fullPath . $filename, file_get_contents($request->signature->getRealPath()));
+            File::put(public_path($path . $filename), file_get_contents($request->signature->getRealPath()));
 
             $data['path'] = $path . $filename;
         }
