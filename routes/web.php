@@ -37,3 +37,12 @@ Route::get('/mail', function() {
 
 // Bidbond verification route
 Route::get('/verify-bidbond/{unique_id}', 'BidbondVerificationController@verify');
+
+// Route to serve PDF files directly
+Route::get('/requests/{id}.pdf', function ($id) {
+    $path = public_path('requests/' . $id . '.pdf');
+    if (file_exists($path)) {
+        return response()->file($path);
+    }
+    return response()->json(['error' => 'File not found'], 404);
+});

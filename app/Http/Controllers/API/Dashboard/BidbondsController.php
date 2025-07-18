@@ -302,6 +302,8 @@ class BidbondsController extends Controller
         return 1;
     }
 
+
+
     public function getPaymentInfo(Request $request)
     {
         $request->validate([
@@ -441,6 +443,12 @@ class BidbondsController extends Controller
             'signature2_title' => $signature2 ? $signature2->title : ''
         ])->save($pdfPath);
 
+        // Store the document path in the database
+        $relativePath = 'requests/' . $bidbond->unique_id . '.pdf';
+        $bidbond->update([
+            'document' => $relativePath
+        ]);
+
 
 
         Mail::to([
@@ -462,6 +470,117 @@ class BidbondsController extends Controller
             $email_address = InsuranceCompany::where('unique_id', $bidbond->insurance_company_id)->value('email_address');
         }
 //
+    }
+
+
+    /**
+     * Generate PDF for a bidbond
+     *
+     * @param Bidbond $bidbond The bidbond object
+     * @return string The path to the generated PDF
+     */
+    public function downloadPdf($bidbond)
+    {
+        $numberToWords = new NumberToWords();
+        $numberTransformer = $numberToWords->getNumberTransformer('en');
+
+        // Get bank and insurance company information
+        $bank = null;
+        if ($bidbond->bank_id) {
+            $bank = \App\Bank::where('unique_id', $bidbond->bank_id)->first();
+        }
+
+        $insuranceCompany = null;
+        if ($bidbond->insurance_company_id) {
+            $insuranceCompany = \App\InsuranceCompany::where('unique_id', $bidbond->insurance_company_id)->first();
+        }
+
+        // Generate verification URL
+        $verificationUrl = url("/verify-bidbond/{$bidbond->unique_id}");
+
+        // Use QuickChart API to generate QR code
+        $qrCodeUrl = "https://quickchart.io/qr?text=" . urlencode($verificationUrl) . "&size=150&margin=4";
+
+        // Get signatures
+        $signature1 = Signature::where('type', 'signature1')->latest()->first();
+        $signature2 = Signature::where('type', 'signature2')->latest()->first();
+
+        // Ensure the requests directory exists
+        $requestsDir = public_path('requests');
+        if (!File::exists($requestsDir)) {
+            File::makeDirectory($requestsDir, 0755, true);
+        }
+
+        $pdfPath = $requestsDir . '\\' . $bidbond->unique_id . '.pdf';
+
+        $pdf = PDF::loadView('bidbond_templates.' . $bidbond->template->unique_id, [
+            'todays_date'=> now()->format('jS F Y'),
+            'counter_party_name' => $bidbond->tender->counterparty->name,
+            'counter_party_postal_address' => $bidbond->tender->counterparty->postal_address,
+            'counter_party_physical_address' => $bidbond->tender->counterparty->physical_address ?? '',
+            'tender_addressee' => $bidbond->tender->addressee,
+            'tender_effective_date' => $bidbond->tender->effective_date->format('jS F Y'),
+            'tender_expiry_date' => $bidbond->tender->expiry(),
+            'tender_period_days' => $bidbond->tender->period ?? '',
+            'tender_number' => $bidbond->tender->number,
+            'tender_amount_number' => round($bidbond->tender->amount, 2),
+            'tender_amount_words' => ucwords($numberTransformer->toWords($bidbond->tender->amount)),
+            'tender_purpose' => $bidbond->tender->purpose,
+            'company_name' => $bidbond->tender->company->name,
+            'company_postal_address' => $bidbond->tender->company->postal_address,
+            'company_physical_address' => $bidbond->tender->company->physical_address ?? '',
+            'bank_name' => $bank ? $bank->name : '',
+            'bank_physical_address' => $bank ? $bank->physical_address ?? '' : '',
+            'bank_postal_address' => $bank ? $bank->postal_address ?? '' : '',
+            'insurance_company_name' => $insuranceCompany ? $insuranceCompany->name : '',
+            'insurance_company_physical_address' => $insuranceCompany ? $insuranceCompany->physical_address ?? '' : '',
+            'insurance_company_postal_address' => $insuranceCompany ? $insuranceCompany->postal_address ?? '' : '',
+            'bidbond_reference' => $bidbond->unique_id,
+            'qr_code_url' => $qrCodeUrl,
+            'signature1' => $signature1 ? asset($signature1->path) : '',
+            'signature1_name' => $signature1 ? $signature1->title : '',
+            'signature1_title' => $signature1 ? $signature1->title : '',
+            'signature2' => $signature2 ? asset($signature2->path) : '',
+            'signature2_name' => $signature2 ? $signature2->title : '',
+            'signature2_title' => $signature2 ? $signature2->title : ''
+        ])->save($pdfPath);
+
+        // Store the document path in the database
+        $relativePath = 'requests/' . $bidbond->unique_id . '.pdf';
+        $bidbond->update([
+            'document' => $relativePath
+        ]);
+
+        return $pdfPath;
+    }
+
+    /**
+     * Download the PDF for a bidbond
+     *
+     * @param string $id The unique ID of the bidbond
+     * @return JsonResponse
+     */
+    public function downloadBidbondPdf($id)
+    {
+        // Find the bidbond
+        $bidbond = Bidbond::where('unique_id', $id)->first();
+
+        if (!$bidbond) {
+            return response()->json(['error' => 'Bidbond not found.'], 404);
+        }
+
+        // Check if the PDF exists, if not generate it
+        $pdfPath = public_path('requests') . '\\' . $bidbond->unique_id . '.pdf';
+
+        if (!File::exists($pdfPath)) {
+            $pdfPath = $this->downloadPdf($bidbond);
+        }
+
+        // Return the PDF as a download
+        return response()->download($pdfPath, $bidbond->unique_id . '.pdf', [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $bidbond->unique_id . '.pdf"'
+        ]);
     }
 
     /**
@@ -495,6 +614,30 @@ class BidbondsController extends Controller
         $bidbond->delete();
         return response()->json(['message' => 'Bidbond deleted successfully.']);
 
+    }
+
+    /**
+     * Decline/reject a bidbond
+     *
+     * @param string $id The unique ID of the bidbond
+     * @return JsonResponse
+     */
+    public function decline($id)
+    {
+        $bidbond = Bidbond::where('unique_id', $id)->first();
+
+        if (!$bidbond) {
+            return response()->json(['error' => 'Bid-bond not found.'], 404);
+        }
+
+        $this->authorize('update', $bidbond);
+
+        // Update the status to declined
+        $bidbond->update([
+            'status' => 'declined'
+        ]);
+
+        return response()->json(['message' => 'Bidbond declined successfully.']);
     }
 
 
