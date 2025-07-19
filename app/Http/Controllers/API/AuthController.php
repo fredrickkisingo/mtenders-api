@@ -85,28 +85,18 @@ class AuthController extends Controller
 
             $token = $user->createToken('access_token')->accessToken;
 
-            \Log::info($token);
             return response()->json([
                 'user' => $user,
                 'access_token' => $token
             ]);
+
+        }else{
+
+            return response()->json(['error'=>'Invalid credentials.Please try again'],401);
+
         }
 
 
-        // dd(config('app.API_PASSPORT_CLIENT_ID'));
-
-    	// $new_request = Request::create('oauth/token', 'POST', [
-        //     'client_id' => config('app.API_PASSPORT_CLIENT_ID'),
-        //     'client_secret' => config('app.API_PASSPORT_CLIENT_SECRET'),
-        //     'username' => $request->email,
-        //     'password' => $request->password,
-        //     'grant_type' => 'password',
-        //     'scope' => '*'
-        // ]);
-
-        // $new_request->headers->set('Origin', '*');
-
-        // return app()->handle($new_request);
     }
 
     public function logout()
