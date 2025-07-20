@@ -29,10 +29,9 @@ class AuthController extends Controller
 
 
 
-        //if request validate failed return response with error message
+        //if request validates failed return response with error message
         if ($validator->fails()) {
-            \Log::info($validator->errors());
-            return response()->json(['error'=>$validator->errors()]);
+            return response()->json(['error'=>$validator->errors()],401);
         }
 
 
@@ -46,7 +45,7 @@ class AuthController extends Controller
             'active' => 1
         ]);
 
-        //check if user has submitted a refferal code if so then add an upline in the referrals table
+        //check if user has submitted a referral code if so then add an upline in the referral table
 
         $referral_code= isset($request->referralcode)?$request->referral_code:'';
 
