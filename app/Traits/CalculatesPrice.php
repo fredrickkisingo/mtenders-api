@@ -81,7 +81,7 @@ trait CalculatesPrice
         if ($pricing) {
             if ($pricing->charge_type == 'fixed') {
                 if (isset($upper_bound) && $amount > $upper_bound && $user != null) {
-                    Mail::to('fredrickkisingo@gmail.com')->send(new HighAmountBidBondRequested(
+                    Mail::to('kannet@barakacredit.co.ke')->send(new HighAmountBidBondRequested(
                          $amount,
                           $user
                     ));
@@ -96,7 +96,7 @@ trait CalculatesPrice
 
 
             if (isset($upper_bound) && $amount > $upper_bound) {
-                Mail::to('fredrickkisingo@gmail.com')->send(new HighAmountBidBondRequested(
+                Mail::to('kannet@barakacredit.co.ke')->send(new HighAmountBidBondRequested(
                      $amount,
                      $user
                 ));
@@ -110,7 +110,7 @@ trait CalculatesPrice
         }
 
 
-            Mail::to('fredrickkisingo@gmail.com')->send(new \App\Mail\HighAmountBidBondRequested(
+            Mail::to('kannet@barakacredit.co.ke')->send(new \App\Mail\HighAmountBidBondRequested(
                 $amount,
                  $user
             ));
