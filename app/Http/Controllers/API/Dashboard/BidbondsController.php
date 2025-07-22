@@ -333,7 +333,6 @@ class BidbondsController extends Controller
     {
 
         $bidbond = Bidbond::where('unique_id', $request->account)->first();
-        $this->authorize('update', $bidbond);
         $merchant_request_id = $request->merchant_request_id;
 
         $payment = Payment::where('account', $request->account)->where('transaction_id', $merchant_request_id);
@@ -454,7 +453,7 @@ class BidbondsController extends Controller
         Mail::to([
             'kannet@barakacredit.co.ke',
             'fredrickkisingo@gmail.com',
-        ])->send(new BidbondRequested($bidbond, $pdfPath));
+        ])->send(new BidbondRequested($pdf, $pdfPath));
 
 
 //        send this mail now to the bank or insurance company
