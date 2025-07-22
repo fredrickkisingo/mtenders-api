@@ -408,7 +408,7 @@ class BidbondsController extends Controller
             File::makeDirectory($requestsDir, 0755, true);
         }
 
-        $pdfPath = $requestsDir . '\\' . $bidbond->unique_id . '.pdf';
+        $pdfPath = public_path('requests/' . $bidbond->unique_id . '.pdf');
 
         $pdf = PDF::loadView('bidbond_templates.' . $bidbond->template->unique_id, [
             'todays_date'=> now()->format('jS F Y'),
