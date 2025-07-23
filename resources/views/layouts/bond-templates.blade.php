@@ -46,6 +46,12 @@
             font-weight: bold;
             text-align: left;
         }
+        .signatory-title p {
+            font-size: 14px;
+            font-weight: bold;
+            margin: 0;
+        }
+
 
         .signatory-signature {
             width: 45%;
@@ -94,11 +100,10 @@
                     <p>{{ $signature1_title }}</p>
                 </div>
                 <div class="signatory-signature">
-                    @if(file_exists($signature1))
+                    @if(!empty($signature1))
                         <img src="{{ $signature1 }}" alt="Signature 1" style="height: auto; max-height: 80px; width: auto;">
-                    @else
-                        <img src="{{ asset($signature1) }}" alt="Signature 1" style="height: auto; max-height: 80px; width: auto;">
                     @endif
+
                     <div class="signature-line"></div>
                 </div>
             </div>
@@ -110,11 +115,11 @@
                     <p>{{ $signature2_title }}</p>
                 </div>
                 <div class="signatory-signature">
-                    @if(file_exists($signature2))
+                    @if(!empty($signature2))
                         <img src="{{ $signature2 }}" alt="Signature 2" style="height: auto; max-height: 80px; width: auto;">
-                    @else
-                        <img src="{{ asset($signature2) }}" alt="Signature 2" style="height: auto; max-height: 80px; width: auto;">
                     @endif
+
+
                     <div class="signature-line"></div>
                 </div>
             </div>

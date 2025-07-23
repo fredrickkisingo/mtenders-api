@@ -443,7 +443,6 @@ class BidbondsController extends Controller
             'signature2_name' => $signature2 ? $signature2->title : '',
             'signature2_title' => $signature2 ? $signature2->title : ''
         ])
-            ->setPaper('a4')
             ->setOptions([
                 'dpi' => 300,
                 'isHtml5ParserEnabled' => true,
