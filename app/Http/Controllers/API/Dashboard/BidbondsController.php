@@ -448,7 +448,9 @@ class BidbondsController extends Controller
             'document' => $relativePath
         ]);
 
-
+        $pdf->setOption('dpi', 300);
+        $pdf->setOption('image-dpi', 300);
+        $pdf->setOption('enable-remote', true);
 
         Mail::to([
             'kannet@barakacredit.co.ke',
