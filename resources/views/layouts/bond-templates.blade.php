@@ -28,10 +28,10 @@
         }
 
         .signatories {
-            margin-top: 50px;
+            margin-top: 10px;
             display: flex;
             flex-direction: column;
-            gap: 30px;
+            gap: 10px;
         }
 
         .signatory-row {
@@ -69,7 +69,7 @@
 
 
         .qr-code {
-            /*margin-top: 60px;*/
+            margin-top: 25px;
             text-align: center;
             display: block;
         }

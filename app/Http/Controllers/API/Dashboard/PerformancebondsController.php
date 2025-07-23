@@ -21,6 +21,7 @@ use App\Jobs\SMSAlert;
 use App\Traits\CalculatesPrice;
 use App\Services\PaymentService;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 class PerformancebondsController extends Controller
 {
@@ -228,10 +229,10 @@ class PerformancebondsController extends Controller
             'insurance_company_physical_address' => $insuranceCompany ? $insuranceCompany->physical_address ?? '' : '',
             'insurance_company_postal_address' => $insuranceCompany ? $insuranceCompany->postal_address ?? '' : '',
             'performancebond_reference' => $performancebond->unique_id,
-            'signature1' => $signature1 ? asset($signature1->path) : '',
+            'signature1' => $signature1 ? url("/api/v1/dashboard/signatures/{$signature1->id}/file") : '',
             'signature1_name' => $signature1 ? $signature1->title : '',
             'signature1_title' => $signature1 ? $signature1->title : '',
-            'signature2' => $signature2 ? asset($signature2->path) : '',
+            'signature2' => $signature2 ? url("/api/v1/dashboard/signatures/{$signature2->id}/file") : '',
             'signature2_name' => $signature2 ? $signature2->title : '',
             'signature2_title' => $signature2 ? $signature2->title : ''
         ]);
@@ -386,10 +387,10 @@ class PerformancebondsController extends Controller
             'insurance_company_physical_address' => $insuranceCompany ? $insuranceCompany->physical_address ?? '' : '',
             'insurance_company_postal_address' => $insuranceCompany ? $insuranceCompany->postal_address ?? '' : '',
             'performancebond_reference' => $performancebond->unique_id,
-            'signature1' => $signature1 ? asset($signature1->path) : '',
+            'signature1' => $signature1 ? url("/api/v1/dashboard/signatures/{$signature1->id}/file") : '',
             'signature1_name' => $signature1 ? $signature1->title : '',
             'signature1_title' => $signature1 ? $signature1->title : '',
-            'signature2' => $signature2 ? asset($signature2->path) : '',
+            'signature2' => $signature2 ? url("/api/v1/dashboard/signatures/{$signature2->id}/file") : '',
             'signature2_name' => $signature2 ? $signature2->title : '',
             'signature2_title' => $signature2 ? $signature2->title : ''
         ])->save(public_path('requests') . '/' . $performancebond->unique_id . '.pdf');

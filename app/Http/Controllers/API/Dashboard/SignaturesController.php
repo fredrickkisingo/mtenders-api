@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Models\Signature;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 
 class SignaturesController extends Controller
 {
@@ -20,7 +21,14 @@ class SignaturesController extends Controller
     {
         $this->authorize('viewAny', Signature::class);
 
-        return Signature::all();
+        $signatures = Signature::all();
+
+        // Add file URL to each signature
+        foreach ($signatures as $signature) {
+            $signature->file_url = url("/api/v1/dashboard/signatures/{$signature->id}/file");
+        }
+
+        return $signatures;
     }
 
     /**
@@ -40,24 +48,18 @@ class SignaturesController extends Controller
             'type' => 'required|in:signature1,signature2'
         ]);
 
-        $path = 'uploads/signatures/';
-        $file = $request->signature;
-        $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+        // Store the file in a private location (not publicly accessible)
+        $path = $request->file('signature')->store('uploads/signatures', 'local');
 
-        // Ensure directory exists
-        if (!File::exists(public_path($path))) {
-            File::makeDirectory(public_path($path), 0755, true);
-        }
-
-        // Save the file
-        File::put(public_path($path . $filename), file_get_contents($request->signature->getRealPath()));
-
-        // Create signature record
+        // Create a signature record
         $signature = Signature::create([
             'title' => $request->title,
-            'path' => $path . $filename,
+            'path' => $path,
             'type' => $request->type
         ]);
+
+        // Add file URL to the signature
+        $signature->file_url = Storage::url($signature->path);
 
         return $signature;
     }
@@ -72,6 +74,9 @@ class SignaturesController extends Controller
     public function show(Signature $signature)
     {
         $this->authorize('view', $signature);
+
+        // Add the file URL to the signature model
+        $signature->file_url = url("/api/v1/dashboard/signatures/{$signature->id}/file");
 
         return $signature;
     }
@@ -105,24 +110,21 @@ class SignaturesController extends Controller
             ]);
 
             // Delete old file if it exists
-            if (File::exists(public_path($signature->path))) {
-                File::delete(public_path($signature->path));
+            if (Storage::disk('public')->exists($signature->path)) {
+                Storage::disk('public')->delete($signature->path);
             }
 
-            $path = 'uploads/signatures/';
-            $file = $request->signature;
-            $filename = uniqid() . '.' . $file->getClientOriginalExtension();
-
-            // Save the new file
-            File::put(public_path($path . $filename), file_get_contents($request->signature->getRealPath()));
-
-            $data['path'] = $path . $filename;
+            // Store the new file in the public disk
+            $path = $request->file('signature')->store('uploads/signatures', 'local');
+            $data['path'] = $path;
         }
 
         $signature->update($data);
 
-        return $signature;
+
+        return $signature->refresh();
     }
+
 
     /**
      * Remove the specified resource from storage.
@@ -135,12 +137,28 @@ class SignaturesController extends Controller
         $this->authorize('delete', $signature);
 
         // Delete the file
-        if (File::exists(public_path($signature->path))) {
-            File::delete(public_path($signature->path));
+        if (Storage::disk('local')->exists($signature->path)) {
+            Storage::disk('local')->delete($signature->path);
         }
 
         $signature->delete();
 
         return 1;
+    }
+
+    /**
+     * Serve the signature file securely
+     *
+     * @param Signature $signature
+     * @return \Symfony\Component\HttpFoundation\BinaryFileResponse
+     * @throws AuthorizationException
+     */
+    public function serveFile(Signature $sig)
+    {
+        $path = storage_path('app/' . $sig->path); // Full path
+        if (!file_exists($path)) {
+            abort(404, 'File not found');
+        }
+        return response()->file($path);
     }
 }

@@ -15,6 +15,7 @@ use App\Payment;
 use App\Bank;
 use App\InsuranceCompany;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\File;
 use Barryvdh\DomPDF\Facade as PDF;
@@ -235,6 +236,7 @@ class BidbondsController extends Controller
         $signature1 = Signature::where('type', 'signature1')->latest()->first();
         $signature2 = Signature::where('type', 'signature2')->latest()->first();
 
+
         return view('bidbond_templates.' . $bidbond->template->unique_id)->with([
             'todays_date'=> now()->format('jS F Y'),
             'counter_party_name' => $bidbond->tender->counterparty->name,
@@ -259,10 +261,10 @@ class BidbondsController extends Controller
             'insurance_company_postal_address' => $insuranceCompany ? $insuranceCompany->postal_address ?? '' : '',
             'bidbond_reference' => $bidbond->unique_id,
             'qr_code_url' => $qrCodeUrl,
-            'signature1' => $signature1 ? asset($signature1->path) : '',
+            'signature1' => $signature1 ? $signature1->file_url : '',
             'signature1_name' => $signature1 ? $signature1->title : '',
             'signature1_title' => $signature1 ? $signature1->title : '',
-            'signature2' => $signature2 ? asset($signature2->path) : '',
+            'signature2' => $signature2 ? $signature2->file_url : '',
             'signature2_name' => $signature2 ? $signature2->title : '',
             'signature2_title' => $signature2 ? $signature2->title : ''
         ]);
@@ -434,13 +436,20 @@ class BidbondsController extends Controller
             'insurance_company_postal_address' => $insuranceCompany ? $insuranceCompany->postal_address ?? '' : '',
             'bidbond_reference' => $bidbond->unique_id,
             'qr_code_url' => $qrCodeUrl,
-            'signature1' => $signature1 ? public_path($signature1->path) : '',
+            'signature1' => $signature1 ? $signature1->file_url: '',
             'signature1_name' => $signature1 ? $signature1->title : '',
             'signature1_title' => $signature1 ? $signature1->title : '',
-            'signature2' => $signature2 ? public_path($signature2->path) : '',
+            'signature2' => $signature2 ? $signature2->file_url : '',
             'signature2_name' => $signature2 ? $signature2->title : '',
             'signature2_title' => $signature2 ? $signature2->title : ''
-        ])->save($pdfPath);
+        ])
+            ->setPaper('a4')
+            ->setOptions([
+                'dpi' => 300,
+                'isHtml5ParserEnabled' => true,
+                'isRemoteEnabled' => true,
+                'defaultFont' => 'sans-serif'
+            ])->save($pdfPath);
 
         // Store the document path in the database
         $relativePath = 'requests/' . $bidbond->unique_id . '.pdf';
@@ -448,9 +457,6 @@ class BidbondsController extends Controller
             'document' => $relativePath
         ]);
 
-        $pdf->setOption('dpi', 300);
-        $pdf->setOption('image-dpi', 300);
-        $pdf->setOption('enable-remote', true);
 
         Mail::to([
             'kannet@barakacredit.co.ke',
@@ -537,10 +543,10 @@ class BidbondsController extends Controller
             'insurance_company_postal_address' => $insuranceCompany ? $insuranceCompany->postal_address ?? '' : '',
             'bidbond_reference' => $bidbond->unique_id,
             'qr_code_url' => $qrCodeUrl,
-            'signature1' => $signature1 ? asset($signature1->path) : '',
+            'signature1' => $signature1 ? url("/api/v1/dashboard/signatures/{$signature1->id}/file") : '',
             'signature1_name' => $signature1 ? $signature1->title : '',
             'signature1_title' => $signature1 ? $signature1->title : '',
-            'signature2' => $signature2 ? asset($signature2->path) : '',
+            'signature2' => $signature2 ? url("/api/v1/dashboard/signatures/{$signature2->id}/file") : '',
             'signature2_name' => $signature2 ? $signature2->title : '',
             'signature2_title' => $signature2 ? $signature2->title : ''
         ])->save($pdfPath);

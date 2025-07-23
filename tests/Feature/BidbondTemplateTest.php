@@ -48,7 +48,7 @@ class BidbondTemplateTest extends TestCase
 
         // Generate the PDF
         $pdf = PDF::loadView('bidbond_templates.' . $bidbond->template->unique_id, [
-            'todays_date'=> now()->format('jS F Y'),
+            'todays_date' => now()->format('jS F Y'),
             'counter_party_name' => $bidbond->tender->counterparty->name,
             'counter_party_postal_address' => $bidbond->tender->counterparty->postal_address,
             'counter_party_physical_address' => $bidbond->tender->counterparty->physical_address ?? '',
@@ -90,6 +90,8 @@ class BidbondTemplateTest extends TestCase
 
         // Assert that the file size is greater than 0
         $this->assertGreaterThan(0, $fileSize, 'PDF file is empty');
+        $this->assertNotEmpty($signature1?->path, 'Signature 1 is missing');
+        $this->assertNotEmpty($signature2?->path, 'Signature 2 is missing');
 
         // Clean up - remove the test file
         if (File::exists($pdfPath)) {

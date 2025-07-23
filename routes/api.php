@@ -8,7 +8,7 @@ Route::get('/clear', function() {
     return "Cleared!";
 });
 
-    Route::group(['prefix' => 'v1', 'namespace' => 'API'], function() {
+    Route::group(['prefix' => 'v1', 'namespace' => 'API','as' => 'api.v1.'], function() {
 
     Route::post('stk_callback', 'MPESAController@stkCallback');
     Route::post('iprs-check', 'MPESAController@iprschceck');
@@ -28,7 +28,11 @@ Route::get('/clear', function() {
     Route::get('dashboard/companies/resolution', 'Dashboard\CompaniesController@resolution');
         Route::get('bank-companies', 'Dashboard\BanksController@getBanksAndCompanies');
 
-    Route::group(['middleware' => 'auth:api', 'prefix' => 'dashboard', 'namespace' => 'Dashboard'], function() {
+        Route::get('dashboard/signatures/{sig}/file', 'Dashboard\SignaturesController@serveFile')
+            ->name('dashboard.signatures.file.signed')->middleware('signed');
+
+
+        Route::group(['middleware' => 'auth:api', 'prefix' => 'dashboard', 'namespace' => 'Dashboard','as' => 'dashboard.'], function() {
 
         Route::get('home', 'HomeController@stats');
 
