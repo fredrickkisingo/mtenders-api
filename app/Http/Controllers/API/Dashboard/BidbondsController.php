@@ -442,13 +442,7 @@ class BidbondsController extends Controller
             'signature2' => $signature2 ? $signature2->file_url : '',
             'signature2_name' => $signature2 ? $signature2->title : '',
             'signature2_title' => $signature2 ? $signature2->title : ''
-        ])
-            ->setOptions([
-                'dpi' => 300,
-                'isHtml5ParserEnabled' => true,
-                'isRemoteEnabled' => true,
-                'defaultFont' => 'sans-serif'
-            ])->save($pdfPath);
+        ])->save($pdfPath);
 
         // Store the document path in the database
         $relativePath = 'requests/' . $bidbond->unique_id . '.pdf';

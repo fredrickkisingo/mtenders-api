@@ -27,105 +27,108 @@
             font-size: 18px;
         }
 
-        .signatories {
-            margin-top: 10px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+        .signatories-table {
+            width: 100%;
+            margin-top: 60px;
+            border-collapse: collapse;
         }
 
-        .signatory-row {
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-        }
-
-        .signatory-title {
+        .signatory-cell {
             width: 50%;
-            font-size: 14px;
+            vertical-align: top;
+            padding: 20px;
+        }
+
+        .signature-container {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .signatory-name {
             font-weight: bold;
+            font-size: 14px;
+            margin-right: 20px;
             text-align: left;
-        }
-        .signatory-title p {
-            font-size: 14px;
-            font-weight: bold;
-            margin: 0;
+            width: 30%;
         }
 
-
-        .signatory-signature {
-            width: 45%;
-            text-align: center;
+        .signatory-image {
+            max-height: 60px;
+            margin-left: 190px;
+            width: 50%;
         }
-
-        .signatory-signature img {
-            max-height: 50px;
-            width: auto;
-            display: block;
-            margin: 0 auto;
-        }
-
 
         .signature-line {
-            width: 100%;
+            width: 50%;
             height: 1px;
             background-color: #000;
-            margin-top: 5px;
+            margin: 10px auto 0 auto;
         }
-
+        .image-container{
+            margin-left: 15px;
+        }
 
         .qr-code {
-            margin-top: 25px;
+            margin-top: 40px;
             text-align: center;
-            display: block;
+            clear: both;
         }
+
         p {
             margin-bottom: 5px;
             font-size: 14px;
         }
     </style>
 </head>
-
 <body>
 <div class="header">
     @yield('content')
 </div>
 
+{{-- Signatories Section --}}
+{{-- Signatories --}}
 {{-- Signatories --}}
 @if(!empty($signature1) || !empty($signature2))
-    <div class="signatories">
-        @if(!empty($signature1))
-            <div class="signatory-row">
-                <div class="signatory-title">
-                    <p>{{ $signature1_title }}</p>
+    <table class="signatories-table">
+        <tr>
+            @if(!empty($signature1))
+            <td class="signatory-cell">
+                <div class="signature-container">
+                    <div class="signatory-name">{{ $signature1_name }}</div>
+                    <div class="image-container">
+                        @if(!empty($signature1))
+                            <img src="{{ $signature1 }}" class="signatory-image" alt="Signature 1">
+                        @else
+                            <div style="height: 60px; width: 60%;"></div>
+                        @endif
+                    </div>
                 </div>
-                <div class="signatory-signature">
-                    @if(!empty($signature1))
-                        <img src="{{ $signature1 }}" alt="Signature 1" style="height: auto; max-height: 80px; width: auto;">
-                    @endif
-
-                    <div class="signature-line"></div>
+                <div class="signature-line"></div>
+            </td>
+            @endif
+        </tr>
+        <tr>
+            @if(!empty($signature2))
+            <td class="signatory-cell">
+                <div class="signature-container">
+                    <div class="signatory-name">{{ $signature2_name }}</div>
+                    <div class="image-container">
+                        @if(!empty($signature2))
+                            <img src="{{ $signature2 }}" class="signatory-image" alt="Signature 2">
+                        @else
+                            <div style="height: 60px; width: 60%;"></div>
+                        @endif
+                    </div>
                 </div>
-            </div>
-        @endif
-
-        @if(!empty($signature2))
-            <div class="signatory-row">
-                <div class="signatory-title">
-                    <p>{{ $signature2_title }}</p>
-                </div>
-                <div class="signatory-signature">
-                    @if(!empty($signature2))
-                        <img src="{{ $signature2 }}" alt="Signature 2" style="height: auto; max-height: 80px; width: auto;">
-                    @endif
-
-
-                    <div class="signature-line"></div>
-                </div>
-            </div>
-        @endif
-    </div>
+                <div class="signature-line"></div>
+            </td>
+            @endif
+        </tr>
+    </table>
 @endif
+
+{{-- QR Code --}}
 @if(isset($qr_code_url))
     <div class="qr-code">
         <p>Scan to verify authenticity</p>
