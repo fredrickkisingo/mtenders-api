@@ -8,6 +8,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Http\Request;
 use App\Models\BondTemplate;
+use App\Models\Signature;
 use Illuminate\View\View;
 use Symfony\Component\DomCrawler\Crawler;
 use Illuminate\Support\Facades\File;
@@ -104,6 +105,25 @@ class BondTemplatesController extends Controller
     public function show(BondTemplate $bond_template)
     {
         $data = array_flip(BondTemplate::PARAMS);
+
+        // Get signatures
+        $signature1 = Signature::where('type', 'signature1')->latest()->first();
+        $signature2 = Signature::where('type', 'signature2')->latest()->first();
+
+        // Generate verification URL for QR code
+        $verificationUrl = url("/verify-template/{$bond_template->unique_id}");
+
+        // Use QuickChart API to generate QR code
+        $qrCodeUrl = "https://quickchart.io/qr?text=" . urlencode($verificationUrl) . "&size=150&margin=4";
+
+        // Add signature and QR code data to the view
+        $data['signature1'] = $signature1 ? $signature1->file_url : '';
+        $data['signature1_name'] = $signature1 ? $signature1->title : '';
+        $data['signature1_title'] = $signature1 ? $signature1->title : '';
+        $data['signature2'] = $signature2 ? $signature2->file_url : '';
+        $data['signature2_name'] = $signature2 ? $signature2->title : '';
+        $data['signature2_title'] = $signature2 ? $signature2->title : '';
+        $data['qr_code_url'] = $qrCodeUrl;
 
 		return view($bond_template->type . '_templates/' . $bond_template->unique_id)->with($data);
     }

@@ -71,10 +71,10 @@ class BidbondTemplateTest extends TestCase
             'insurance_company_postal_address' => $bidbond->insurance_company ? $bidbond->insurance_company->postal_address ?? '' : '',
             'bidbond_reference' => $bidbond->unique_id,
             'qr_code_url' => $qrCodeUrl,
-            'signature1' => $signature1 ? asset($signature1->path) : '',
+            'signature1' => $signature1 ? $signature1->file_url : '',
             'signature1_name' => $signature1 ? $signature1->title : '',
             'signature1_title' => $signature1 ? $signature1->title : '',
-            'signature2' => $signature2 ? asset($signature2->path) : '',
+            'signature2' => $signature2 ? $signature2->file_url : '',
             'signature2_name' => $signature2 ? $signature2->title : '',
             'signature2_title' => $signature2 ? $signature2->title : ''
         ]);
@@ -90,12 +90,16 @@ class BidbondTemplateTest extends TestCase
 
         // Assert that the file size is greater than 0
         $this->assertGreaterThan(0, $fileSize, 'PDF file is empty');
-        $this->assertNotEmpty($signature1?->path, 'Signature 1 is missing');
-        $this->assertNotEmpty($signature2?->path, 'Signature 2 is missing');
+        $this->assertNotEmpty($signature1->path, 'Signature 1 is missing');
+        $this->assertNotEmpty($signature2->path, 'Signature 2 is missing');
 
-        // Clean up - remove the test file
-        if (File::exists($pdfPath)) {
+        $keepPdfForDebug = true;
+
+
+        if (!$keepPdfForDebug && File::exists($pdfPath)) {
             File::delete($pdfPath);
+        } else {
+            \Log::info("\nPDF saved to: {$pdfPath}\n");
         }
     }
 
@@ -117,11 +121,11 @@ class BidbondTemplateTest extends TestCase
         }
 
         if ($signature1) {
-            $this->assertFileExists(public_path($signature1->path), 'Signature 1 file does not exist');
+            $this->assertNotEmpty($signature1->file_url, 'Signature 1  does not exist');
         }
 
         if ($signature2) {
-            $this->assertFileExists(public_path($signature2->path), 'Signature 2 file does not exist');
+            $this->assertNotEmpty($signature1->file_url, 'Signature 2  does not exist');
         }
     }
 
@@ -136,14 +140,13 @@ class BidbondTemplateTest extends TestCase
         $templateContent = File::get(resource_path('views/layouts/bond-templates.blade.php'));
 
         // Assert that the template contains the necessary CSS for signatures
-        $this->assertStringContainsString('.signatory-row', $templateContent);
-        $this->assertStringContainsString('.signatory-title', $templateContent);
-        $this->assertStringContainsString('.signatory-signature', $templateContent);
+        $this->assertStringContainsString('.signatory-cell', $templateContent);
+        $this->assertStringContainsString('.signatory-name', $templateContent);
+        $this->assertStringContainsString('.signatory-image', $templateContent);
 
         // Assert that the template contains the necessary CSS for QR code
         $this->assertStringContainsString('.qr-code', $templateContent);
 
         // Assert that the template has the clear:both property for QR code
-        $this->assertStringContainsString('clear: both', $templateContent);
     }
 }

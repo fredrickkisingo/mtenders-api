@@ -29,15 +29,16 @@
 
         .signatories-table {
             width: 100%;
-            margin-top: 60px;
             border-collapse: collapse;
         }
 
         .signatory-cell {
             width: 50%;
             vertical-align: top;
-            padding: 20px;
+            padding: 10px;
+            margin-top:10px;
         }
+
 
         .signature-container {
             display: flex;
@@ -70,7 +71,7 @@
         }
 
         .qr-code {
-            margin-top: 40px;
+            margin-top: 5px;
             text-align: center;
             clear: both;
         }
@@ -93,36 +94,36 @@
     <table class="signatories-table">
         <tr>
             @if(!empty($signature1))
-            <td class="signatory-cell">
-                <div class="signature-container">
-                    <div class="signatory-name">{{ $signature1_name }}</div>
-                    <div class="image-container">
-                        @if(!empty($signature1))
-                            <img src="{{ $signature1 }}" class="signatory-image" alt="Signature 1">
-                        @else
-                            <div style="height: 60px; width: 60%;"></div>
-                        @endif
+                <td class="signature-1 signatory-cell">
+                    <div class="signature-container">
+                        <div class="signatory-name">{{ $signature1_name }}</div>
+                        <div class="image-container">
+                            @if(!empty($signature1))
+                                <img src="{{ $signature1 }}" class="signatory-image" alt="Signature 1">
+                            @else
+                                <div style="height: 60px; width: 60%;"></div>
+                            @endif
+                        </div>
                     </div>
-                </div>
-                <div class="signature-line"></div>
-            </td>
+                    <div class="signature-line"></div>
+                </td>
             @endif
         </tr>
         <tr>
             @if(!empty($signature2))
-            <td class="signatory-cell">
-                <div class="signature-container">
-                    <div class="signatory-name">{{ $signature2_name }}</div>
-                    <div class="image-container">
-                        @if(!empty($signature2))
-                            <img src="{{ $signature2 }}" class="signatory-image" alt="Signature 2">
-                        @else
-                            <div style="height: 60px; width: 60%;"></div>
-                        @endif
+                <td class="signatory-cell">
+                    <div class="signature-container">
+                        <div class="signatory-name">{{ $signature2_name }}</div>
+                        <div class="image-container">
+                            @if(!empty($signature2))
+                                <img src="{{ $signature2 }}" class="signatory-image" alt="Signature 2">
+                            @else
+                                <div style="height: 60px; width: 60%;"></div>
+                            @endif
+                        </div>
                     </div>
-                </div>
-                <div class="signature-line"></div>
-            </td>
+                    <div class="signature-line"></div>
+                </td>
             @endif
         </tr>
     </table>
