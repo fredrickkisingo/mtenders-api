@@ -25,7 +25,7 @@ class UsersController extends Controller
     public function index()
     {
         $this->authorize('viewAny', User::class);
-        
+
 
         //if user is of role admin return all users else if is agent return only users under him
         if(auth()->user()->role->name == "Admin" || auth()->user()->role->name == "admin"){
@@ -86,7 +86,7 @@ class UsersController extends Controller
     {
         $this->authorize('create', User::class);
 
-    
+
         // $request->validate([
         //     'name' => 'required',
         //     'id_number' => 'required',
@@ -122,10 +122,10 @@ class UsersController extends Controller
 
         //send the user an email containing the temporary password
         // Send email with temporary password
-       
+
         //decrypt the password
-       
-        
+
+
         $details = [
             'user_name' => $user->name,
             'email'=>$user->email,
@@ -145,10 +145,10 @@ class UsersController extends Controller
             $new_referal->agent_id = $agent->id;
             $new_referal->referral_code = $agent->referral_code;
             $new_referal->save();
-           
+
         }
 
-        //check if the user  is an agent
+        //check if the user is an agent
         if($request->role_name == 'Agent' || $request->role_name == 'agent'){
            //create that agent into the agent model
               $agent = new Agent();
@@ -158,7 +158,19 @@ class UsersController extends Controller
                 $agent->email= $request->email;
                 $agent->referral_code = $request->referal_code;
                 $agent->save();
+        }
 
+        //check if the user is an employee
+        if($request->role_name == 'Employee' || $request->role_name == 'employee'){
+            $referralCode = $this->generateUniqueEmployeeCode();
+
+            $employee = new Employee();
+            $employee->user_id = $user->id;
+            $employee->phone = $request->phone_number;
+            $employee->name = $request->name;
+            $employee->email = $request->email;
+            $employee->referral_code = $referralCode;
+            $employee->save();
         }
         return $user->id;
     }
@@ -230,5 +242,33 @@ class UsersController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    /**
+     * Generate a unique referral code for employees
+     *
+     * @return string
+     */
+    private function generateUniqueEmployeeCode()
+    {
+        $code = $this->generateNewCode();
+
+        $existingEmployee = Employee::where('referral_code', $code)->exists();
+
+        if ($existingEmployee) {
+            return $this->generateUniqueEmployeeCode();
+        }
+
+        return $code;
+    }
+
+    /**
+     * Generate a new random 6-digit code
+     *
+     * @return string
+     */
+    private function generateNewCode()
+    {
+        return mt_rand(100000, 999999);
     }
 }
