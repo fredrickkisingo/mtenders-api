@@ -76,7 +76,7 @@
     <div class="content">
       <h3>Hello{{ isset($bidbond) && isset($bidbond->tender) && isset($bidbond->tender->company) ? ' ' . $bidbond->tender->company->name : '' }},</h3>
 
-      <p>Thank you for your payment. Your bidbond has been processed successfully and is now ready for use.</p>
+      <p>Your bidbond has been processed successfully and is now ready for use.</p>
 
       <p>You can find your bidbond document attached to this email. Additionally, you can download it directly from our website using the link below.</p>
 

@@ -453,15 +453,13 @@ class BidbondsController extends Controller
 
 
 //Get the customer who created the bidbond
-        $customer = \App\Models\User::find($bidbond->created_by);
+        $customer = User::find($bidbond->created_by);
 
-        //also send to user who requested and to the customer
         Mail::to([
             'kannet@barakacredit.co.ke',
             'fredrickkisingo@gmail.com',
             $customer ? $customer->email : null,
         ])->send(new BidbondRequested($pdf, $pdfPath, $bidbond));
-
 
 //        send this mail now to the bank or insurance company
         //        Mail::to([
@@ -470,11 +468,11 @@ class BidbondsController extends Controller
 
         // Get email address from bank or insurance company
         $email_address = null;
-        if ($bidbond->bank_id) {
-            $email_address = Bank::where('unique_id', $bidbond->bank_id)->value('email_address');
-        } elseif ($bidbond->insurance_company_id) {
-            $email_address = InsuranceCompany::where('unique_id', $bidbond->insurance_company_id)->value('email_address');
-        }
+//        if ($bidbond->bank_id) {
+//            $email_address = Bank::where('unique_id', $bidbond->bank_id)->value('email_address');
+//        } elseif ($bidbond->insurance_company_id) {
+//            $email_address = InsuranceCompany::where('unique_id', $bidbond->insurance_company_id)->value('email_address');
+//        }
 //
     }
 
