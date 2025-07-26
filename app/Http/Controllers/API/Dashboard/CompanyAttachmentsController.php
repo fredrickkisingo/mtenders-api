@@ -7,13 +7,14 @@ use Illuminate\Http\Request;
 use App\Models\CompanyAttachment;
 use App\Models\Company;
 use File;
+use Illuminate\Http\Response;
 
 class CompanyAttachmentsController extends Controller
 {
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -23,7 +24,7 @@ class CompanyAttachmentsController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function create()
     {
@@ -33,29 +34,25 @@ class CompanyAttachmentsController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @param Request $request
+     * @return int
      */
-    public function store(Request $request)
+    public function store(Request $request): int
     {
         $request->validate([
             'company_id' => 'required',
-            'attachment' => 'required'
+            'attachment' => 'required',
+            'document_type' => 'required|in:cr12,certificate_of_incorporation,company_kra_pin,director_id,director_kra_pin'
         ]);
 
         $company = Company::findOrFail($request->company_id);
         $this->authorize('update', $company);
-
-        $path = 'uploads/companies/attachments/';
-        $file = $request->attachment;
-        $filename = uniqid() . '.' . $file->getClientOriginalExtension();
-
-        File::put(public_path($path . $filename), file_get_contents($request->attachment->getRealPath()));
+        $path = $request->file('attachment')->store('uploads/companies/attachments', 'public');
 
         CompanyAttachment::create([
             'company_id' => $request->company_id,
-            'name' => 'attachment',
-            'path' => $path . $filename,
+            'name' => $request->document_type,
+            'path' => $path
         ]);
 
         return 1;
@@ -65,7 +62,7 @@ class CompanyAttachmentsController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show($id)
     {
@@ -76,7 +73,7 @@ class CompanyAttachmentsController extends Controller
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit($id)
     {
@@ -86,9 +83,9 @@ class CompanyAttachmentsController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param Request $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, $id)
     {
@@ -99,7 +96,7 @@ class CompanyAttachmentsController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy(CompanyAttachment $company_attachment)
     {
