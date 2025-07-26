@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Traits\GeneratesUniqueId;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Company extends Model
 {
@@ -23,7 +24,10 @@ class Company extends Model
         return $this->hasMany(CompanyDirector::class);
     }
 
-    public function attachments()
+    /**
+     * @return HasMany
+     */
+    public function attachments(): HasMany
     {
         return $this->hasMany(CompanyAttachment::class);
     }
@@ -40,7 +44,7 @@ class Company extends Model
         ];
     }
 
-    public function fullInfo()
+    public function fullInfo(): array
     {
         return [
             'name' => $this->name,
@@ -69,6 +73,7 @@ class Company extends Model
                 'id' => $file->id,
                 'name' => $file->name,
                 'path' => asset($file->path),
+                'file_url'=>$file->file_url
             ];
         });
     }

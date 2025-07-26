@@ -11,17 +11,21 @@ class BidbondRequested extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public $bidbond, $document;
+    public $pdf, $document, $bidbond;
 
     /**
      * Create a new message instance.
      *
+     * @param $pdf
+     * @param $document
+     * @param $bidbond
      * @return void
      */
-    public function __construct($bidbond, $document)
+    public function __construct($pdf, $document, $bidbond = null)
     {
-        $this->bidbond = $bidbond;
+        $this->pdf = $pdf;
         $this->document = $document;
+        $this->bidbond = $bidbond;
     }
 
     /**

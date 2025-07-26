@@ -27,6 +27,7 @@ use Carbon\Carbon;
 use App\Jobs\SMSAlert;
 use App\Traits\CalculatesPrice;
 use GuzzleHttp\Client;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class BidbondsController extends Controller
 {
@@ -451,10 +452,15 @@ class BidbondsController extends Controller
         ]);
 
 
+//Get the customer who created the bidbond
+        $customer = \App\Models\User::find($bidbond->created_by);
+
+        //also send to user who requested and to the customer
         Mail::to([
             'kannet@barakacredit.co.ke',
             'fredrickkisingo@gmail.com',
-        ])->send(new BidbondRequested($pdf, $pdfPath));
+            $customer ? $customer->email : null,
+        ])->send(new BidbondRequested($pdf, $pdfPath, $bidbond));
 
 
 //        send this mail now to the bank or insurance company
@@ -557,11 +563,11 @@ class BidbondsController extends Controller
      * Download the PDF for a bidbond
      *
      * @param string $id The unique ID of the bidbond
-     * @return JsonResponse
+     * @return BinaryFileResponse
      */
-    public function downloadBidbondPdf($id)
+    public function downloadBidbondPdf($id): BinaryFileResponse
     {
-        // Find the bidbond
+        // Find the bid-bond
         $bidbond = Bidbond::where('unique_id', $id)->first();
 
         if (!$bidbond) {
