@@ -34,15 +34,15 @@ class CompaniesController extends Controller
         //
     }
 
+    /**
+     * This method has been deprecated as we no longer use company resolution.
+     * Company documents are now handled through CompanyAttachmentsController.
+     *
+     * @deprecated
+     */
     public function resolution()
     {
-        $file = public_path(). "/companies/resolution.pdf";
-
-        $headers = array(
-            'Content-Type: application/pdf',
-        );
-
-        return Response::download($file, 'company-resolution.pdf', $headers);
+        return response()->json(['error' => 'This endpoint is deprecated. Please use the company attachments API to manage company documents.'], 410);
     }
 
     /**
@@ -69,18 +69,7 @@ class CompaniesController extends Controller
 
         $company = Company::create($data);
 
-        if(gettype($request->company_resolution) != 'string') {
-            $path = 'uploads/companies/attachments/';
-            $file = $request->company_resolution;
-            $filename = uniqid() . '.' . $file->getClientOriginalExtension();
 
-            File::put(public_path($path . $filename), file_get_contents($request->company_resolution->getRealPath()));
-
-            $company->attachments()->create([
-                'name' => 'company_resolution',
-                'path' => $path . $filename,
-            ]);
-        }
 
         return $company;
     }

@@ -57,6 +57,18 @@ Route::get('/clear', function() {
 
         Route::resource('users', 'UsersController');
 
+        // Employee referrals routes
+        Route::get('employee-referrals', 'EmployeeReferralsController@index');
+        Route::get('employee-referrals/count', 'EmployeeReferralsController@count');
+        Route::get('employee-referrals/{id}', 'EmployeeReferralsController@show');
+
+        // Admin referrals management routes
+        Route::get('admin/referrals', 'AdminReferralsController@index');
+        Route::get('admin/referrals/count', 'AdminReferralsController@count');
+        Route::get('admin/employees/{id}', 'AdminReferralsController@getEmployeeDetails');
+        Route::get('admin/employees/{id}/referrals', 'AdminReferralsController@getEmployeeReferrals');
+        Route::get('admin/employees/{id}/referral-tree', 'AdminReferralsController@getReferralTree');
+
         Route::resource('companies', 'CompaniesController');
         Route::resource('banks', 'BanksController');
 

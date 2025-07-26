@@ -3,24 +3,24 @@
 namespace App\Http\Controllers\API\Dashboard;
 
 use App\Agent;
+use App\Employee;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use App\Models\Role;
 use Illuminate\Support\Facades\Validator;
-use App\Mail\TemporaryPassword;
 use App\Notifications\SendPassword;
 use App\Referral;
-use Illuminate\Support\Facades\Mail;
 
 class UsersController extends Controller
 {
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return array
      */
     public function index()
     {
@@ -28,13 +28,15 @@ class UsersController extends Controller
 
 
         //if user is of role admin return all users else if is agent return only users under him
-        if(auth()->user()->role->name == "Admin" || auth()->user()->role->name == "admin"){
+        if(auth()->user()->role->name === "Admin" || auth()->user()->role->name === "admin"){
 
             return [
                 'users' => User::with('role')->get(['id', 'name', 'email', 'phone_number'])
             ];
 
-        }else if(auth()->user()->role->name == "Agent" || auth()->user()->role->name == "agent"){
+        }
+
+        if(auth()->user()->role->name === "Agent" || auth()->user()->role->name == "agent"){
             //get the logged in user
             $agent = Agent::where('user_id', auth()->user()->id)->first();
 
@@ -67,7 +69,7 @@ class UsersController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function create()
     {
@@ -80,7 +82,7 @@ class UsersController extends Controller
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function store(Request $request)
     {
@@ -100,7 +102,8 @@ class UsersController extends Controller
             'id_number' => 'required',
             'phone_number' => 'required',
             'role_id' => 'required',
-            'email' => 'required|string|email|max:191|unique:users'
+            'email' => 'required|string|email|max:191|unique:users',
+            'referral_code' => 'sometimes|string'
         ]);
 
         //if validation fails return error message
@@ -135,10 +138,10 @@ class UsersController extends Controller
 
         $user->notify(new SendPassword($details, $user->email));
 
-        //check if the logged in user is an agent in order to create the user as a referral under him
-        if(auth()->user()->role->name == "Agent" || auth()->user()->role->name == "agent"){
+        //check if the logged-in user is an agent in order to create the user as a referral under him
+        if((auth()->user()->role->name === "Agent") || (auth()->user()->role->name === "agent")){
 
-            //get the logged in user
+            //get the logged-in user
             $agent = Agent::where('user_id', auth()->user()->id)->first();
             $new_referal= new Referral();
             $new_referal->user_id = $user->id;
@@ -149,7 +152,7 @@ class UsersController extends Controller
         }
 
         //check if the user is an agent
-        if($request->role_name == 'Agent' || $request->role_name == 'agent'){
+        if($request->role_name === 'Agent' || $request->role_name === 'agent'){
            //create that agent into the agent model
               $agent = new Agent();
                 $agent->user_id = $user->id;
@@ -160,8 +163,37 @@ class UsersController extends Controller
                 $agent->save();
         }
 
+
+        //check if user joined with a referral code
+        if ($request->has('referral_code')) {
+            //find the agent with this referral code
+            $agent = Agent::where('referral_code', $request->referral_code)->first();
+
+            if ($agent) {
+                //create new referral record
+                $new_referral = new Referral();
+                $new_referral->user_id = $user->id;
+                $new_referral->agent_id = $agent->id;
+                $new_referral->referral_code = $agent->referral_code;
+                $new_referral->save();
+            }
+
+            //find the employee with this referral code,if so  then save the referral
+            $employee = Employee::where('referral_code', $request->referral_code)->first();
+            if($employee){
+                $new_employee_referral = new Referral();
+                $new_employee_referral->user_id = $user->id;
+                $new_employee_referral->employee_id = $employee->id;
+                $new_employee_referral->referral_code = $employee->referral_code;
+                $new_employee_referral->save();
+            }
+
+
+        }
+
+
         //check if the user is an employee
-        if($request->role_name == 'Employee' || $request->role_name == 'employee'){
+        if($request->role_name === 'Employee' || $request->role_name === 'employee'){
             $referralCode = $this->generateUniqueEmployeeCode();
 
             $employee = new Employee();
@@ -201,7 +233,7 @@ class UsersController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show(User $user)
     {
@@ -214,7 +246,7 @@ class UsersController extends Controller
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit($id)
     {
@@ -226,7 +258,7 @@ class UsersController extends Controller
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, $id)
     {
@@ -237,7 +269,7 @@ class UsersController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy($id)
     {

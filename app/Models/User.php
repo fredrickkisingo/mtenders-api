@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Employee;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -68,7 +69,13 @@ class User extends Authenticatable
         $data = $this->getInfo();
         $data['role'] = $this->role_id != 0 ? $this->role->parse() : Role::find(2)->parse();
         $data['created_at'] = $this->created_at->format('Y-m-d');
+        //if is employee fetch referral code
+        $is_employee = Employee::where('user_id',$this->id)->first();
+        if($is_employee){
+            $data['is_employee']= true;
+            $data['referral_code'] = $is_employee->referral_code;
 
+        }
         return $data;
     }
 
