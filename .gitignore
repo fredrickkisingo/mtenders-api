@@ -16,3 +16,6 @@ yarn-error.log
 /resources/views/performancebond_templates
 /public/uploads/bidbonds/BIAABE.pdf
 !/public/uploads/signatures/
+/public/uploads
+
+/public/uploads/companies/attachments/68838633db71b.pdf
