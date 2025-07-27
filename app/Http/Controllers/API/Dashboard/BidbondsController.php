@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API\Dashboard;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Models\Company;
@@ -103,7 +104,8 @@ class BidbondsController extends Controller
             'amount' => 'required',
             'period' => 'required',
             'start_date' => 'required|date|date_format:Y-m-d',
-            'template' => 'required|exists:bond_templates,id'
+            'template' => 'required|exists:bond_templates,id',
+            'bidbond_document' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240'
         ]);
 
         $data = $request->all();
@@ -126,6 +128,24 @@ class BidbondsController extends Controller
             'counterparty_id' => $data['counterparty_id']
         ]);
 
+        $unique_id = $this->generateUniqueId();
+
+        // Handle document upload if provided
+        $document_path = null;
+        if ($request->hasFile('bidbond_document')) {
+            $document = $request->file('bidbond_document');
+            $path = 'uploads/bidbonds/';
+            $file_name = $unique_id . '.' . $document->getClientOriginalExtension();
+
+            // Ensure directory exists
+            if (!File::exists(public_path($path))) {
+                File::makeDirectory(public_path($path), 0777, true);
+            }
+
+            File::put(public_path($path . $file_name), file_get_contents($document->getRealPath()));
+            $document_path = $path . $file_name;
+        }
+
         $bid_bond = Bidbond::create([
             'tender_id' => $tender->id,
             'charge' => $bid_bond_charge['charge'],
@@ -136,9 +156,10 @@ class BidbondsController extends Controller
             'insurance_company_id' => isset($data['insurance_id']) ? $data['insurance_id'] : null,
             'indemnity_cost' => 0,
             'total' => $total_charge,
-            'unique_id' => $this->generateUniqueId()
+            'unique_id' => $unique_id,
+            'document' => $document_path,
+            'status' => $document_path ? 'confirmed' : 'pending'
         ]);
-
 
         //here send the email containing the template content
         return $bid_bond;
