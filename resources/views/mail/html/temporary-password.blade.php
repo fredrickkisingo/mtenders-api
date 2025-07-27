@@ -13,7 +13,7 @@
             Password: {{$password['password']}}.</p>
 
         <p>Best regards,</p>
-        <p>MTENDERS</p>
+        <p>{{env('APP_NAME')}}</p>
     </div>
 </body>
 </html>
