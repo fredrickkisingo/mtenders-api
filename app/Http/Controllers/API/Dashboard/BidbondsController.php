@@ -561,10 +561,10 @@ class BidbondsController extends Controller
             'insurance_company_postal_address' => $insuranceCompany ? $insuranceCompany->postal_address ?? '' : '',
             'bidbond_reference' => $bidbond->unique_id,
             'qr_code_url' => $qrCodeUrl,
-            'signature1' => $signature1 ? url("/api/v1/dashboard/signatures/{$signature1->id}/file") : '',
+            'signature1' => $signature1 ?$signature1->file_url : '',
             'signature1_name' => $signature1 ? $signature1->title : '',
             'signature1_title' => $signature1 ? $signature1->title : '',
-            'signature2' => $signature2 ? url("/api/v1/dashboard/signatures/{$signature2->id}/file") : '',
+            'signature2' => $signature2 ?$signature2->file_url : '',
             'signature2_name' => $signature2 ? $signature2->title : '',
             'signature2_title' => $signature2 ? $signature2->title : ''
         ])->save($pdfPath);
