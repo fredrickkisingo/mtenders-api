@@ -366,7 +366,7 @@ class BidbondsController extends Controller
 
             $payment_info= $payment->first();
 
-            if($payment->get()->sum('amount') >= $bidbond->charge && $payment_info->status == 'paid') {
+            if($payment->get()->sum('amount') >= $bidbond->charge && $payment_info->status === 'paid') {
                 $bidbond->update([
                     'paid' => 1,
                     'status' => 'processing'
