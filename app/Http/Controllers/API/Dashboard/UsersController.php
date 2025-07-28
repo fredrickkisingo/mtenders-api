@@ -258,11 +258,36 @@ class UsersController extends Controller
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function update(Request $request, $id)
     {
-        //
+        $user = User::findOrFail($id);
+
+        $this->authorize('update', $user);
+
+        $validator = Validator::make($request->all(), [
+            'name' => 'sometimes|required|string|max:255',
+            'surname' => 'sometimes|string|max:255',
+            'last_name' => 'sometimes|string|max:255',
+            'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $id,
+            'phone_number' => 'sometimes|required|string|max:20|unique:users,phone_number,' . $id,
+            'id_number' => 'sometimes|required|string|max:20|unique:users,id_number,' . $id,
+            'role_id' => 'sometimes|required|exists:roles,id',
+            'active' => 'sometimes|boolean',
+            'is_admin' => 'sometimes|boolean'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $user->update($validator->validated());
+
+        return response()->json([
+            'message' => 'User updated successfully',
+            'user' => $user->parse()
+        ]);
     }
 
     /**
