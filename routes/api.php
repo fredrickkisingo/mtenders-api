@@ -41,6 +41,9 @@ Route::group(['prefix' => 'v1', 'namespace' => 'API','as' => 'api.v1.'], functio
 
 
         Route::get('/agents/generate-code', 'ReferralController@generateCode');
+        Route::get('/generate-admin-unique-code', 'UsersController@generateAdminUniqueCode');
+
+
         Route::post('activate-user', 'UsersController@activateUser');
         Route::post('suspend-user', 'UsersController@suspendUser');
         Route::post('refer-user', 'ReferralController@joinUserReferal');

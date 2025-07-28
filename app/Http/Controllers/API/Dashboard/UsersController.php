@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\API\Dashboard;
 
 use App\Agent;
+use App\AdminCode;
 use App\Employee;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Http\Response;
@@ -78,6 +80,28 @@ class UsersController extends Controller
         return Role::get(['id', 'name']);
     }
 
+    /**
+     * Generate a unique referral code for admins
+     *
+     * @return JsonResponse
+     */
+    public function generateAdminUniqueCode(): ?JsonResponse
+    {
+        if(auth()->user()->is_admin) {
+            $user = auth()->user();
+            $code = $this->generateUniqueEmployeeCode(true);
+
+            // Store the code in the AdminCodes table
+            AdminCode::create([
+                'code' => $code,
+                'user_id' => $user->id
+            ]);
+
+            return response()->json(['code' => $code]);
+        } else {
+            return response()->json(['error'=>'User not permitted to perform this function'],401);
+        }
+    }
     /**
      * Store a newly created resource in storage.
      *
@@ -188,6 +212,17 @@ class UsersController extends Controller
                 $new_employee_referral->save();
             }
 
+            //find admin with referral cod if so, save details
+            $admin_code = AdminCode::where('code', $request->referral_code)->first();
+            if ($admin_code) {
+                $new_employee_referral = new Referral();
+                $new_employee_referral->user_id = $user->id;
+                $new_employee_referral->admin_id = $admin_code->user_id;
+                $new_employee_referral->referral_code = $admin_code->code;
+                $new_employee_referral->is_admin_referral= true;
+                $new_employee_referral->save();
+            }
+
 
         }
 
@@ -206,6 +241,7 @@ class UsersController extends Controller
         }
         return $user->id;
     }
+
 
     public function activateUser(Request $request){
 
@@ -258,7 +294,7 @@ class UsersController extends Controller
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function update(Request $request, $id)
     {
@@ -302,18 +338,21 @@ class UsersController extends Controller
     }
 
     /**
-     * Generate a unique referral code for employees
+     * Generate a unique referral code for employees or admins
      *
+     * @param bool $isAdmin Whether the code is for an admin
      * @return string
      */
-    private function generateUniqueEmployeeCode()
+    private function generateUniqueEmployeeCode($isAdmin = false)
     {
         $code = $this->generateNewCode();
 
         $existingEmployee = Employee::where('referral_code', $code)->exists();
+        $existingAdminCode = AdminCode::where('code', $code)->exists();
 
-        if ($existingEmployee) {
-            return $this->generateUniqueEmployeeCode();
+        // Check if code exists in either Employee or AdminCode tables
+        if (($existingEmployee && !$isAdmin) || $existingAdminCode) {
+            return $this->generateUniqueEmployeeCode($isAdmin);
         }
 
         return $code;
@@ -322,9 +361,9 @@ class UsersController extends Controller
     /**
      * Generate a new random 6-digit code
      *
-     * @return string
+     * @return int
      */
-    private function generateNewCode()
+    private function generateNewCode(): int
     {
         return mt_rand(100000, 999999);
     }

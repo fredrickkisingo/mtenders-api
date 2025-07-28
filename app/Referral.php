@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Referral extends Model
 {
     protected $fillable = [
-        'user_id', 'agent_id', 'employee_id', 'referral_code'
+        'user_id', 'agent_id', 'employee_id', 'referral_code','admin_id','is_admin_referral'
     ];
 
     public function agent()

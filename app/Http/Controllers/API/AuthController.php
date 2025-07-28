@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\API;
 
+use App\AdminCode;
 use App\Agent;
 use App\Employee;
 use App\Http\Controllers\Controller;
@@ -29,7 +30,8 @@ class AuthController extends Controller
                 'first_name' => 'required',
                 'last_name' => 'required',
                 'email' => 'required|unique:users',
-                'password' => 'required'
+                'password' => 'required',
+                'admin_code' => 'sometimes|string'
             ]);
 
 
@@ -39,13 +41,16 @@ class AuthController extends Controller
             }
 
 
+
+
             $user = User::create([
                 'name' => $request->first_name,
                 'last_name' => $request->last_name,
                 'surname' => $request->surname,
                 'email' => $request->email,
                 'password' => Hash::make($request->password),
-                'active' => 1
+                'active' => 1,
+                'is_admin' => $is_admin
             ]);
 
             //check if user has submitted a referral code if so then add an upline in the referral table
@@ -72,6 +77,17 @@ class AuthController extends Controller
                     $new_employee_referral->user_id = $user->id;
                     $new_employee_referral->employee_id = $employee->id;
                     $new_employee_referral->referral_code = $employee->referral_code;
+                    $new_employee_referral->save();
+                }
+
+                //find admin with referral cod if so, save details
+                $admin_code = AdminCode::where('code', $request->referral_code)->first();
+                if ($admin_code) {
+                    $new_employee_referral = new Referral();
+                    $new_employee_referral->user_id = $user->id;
+                    $new_employee_referral->admin_id = $admin_code->user_id;
+                    $new_employee_referral->referral_code = $admin_code->code;
+                    $new_employee_referral->is_admin_referral= true;
                     $new_employee_referral->save();
                 }
             }
