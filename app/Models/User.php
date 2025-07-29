@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\AdminCode;
 use App\Employee;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -71,9 +72,16 @@ class User extends Authenticatable
         $data['created_at'] = $this->created_at->format('Y-m-d');
         //if is employee fetch referral code
         $is_employee = Employee::where('user_id',$this->id)->first();
+        $is_admin = $this->is_admin;
         if($is_employee){
             $data['is_employee']= true;
             $data['referral_code'] = $is_employee->referral_code;
+
+        }else if($is_admin){
+            $admin_code= AdminCode::where('user_id',$this->id)->first();
+            if($admin_code){
+                $data['referral_code'] = $admin_code->code;
+            }
 
         }
         return $data;
