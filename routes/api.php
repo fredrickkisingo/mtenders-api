@@ -74,6 +74,14 @@ Route::group(['prefix' => 'v1', 'namespace' => 'API','as' => 'api.v1.'], functio
         Route::get('admin/employees/{id}/referrals', 'AdminReferralsController@getEmployeeReferrals');
         Route::get('admin/employees/{id}/referral-tree', 'AdminReferralsController@getReferralTree');
 
+        // Referral metrics routes for visualization
+        Route::get('admin/metrics/referrals-over-time', 'ReferralMetricsController@getReferralsOverTime');
+        Route::get('admin/metrics/referrals-by-source', 'ReferralMetricsController@getReferralsBySource');
+        Route::get('admin/metrics/top-referrers', 'ReferralMetricsController@getTopReferrers');
+        Route::get('admin/metrics/growth-rate', 'ReferralMetricsController@getReferralGrowthRate');
+        Route::get('admin/metrics/conversion', 'ReferralMetricsController@getReferralConversionMetrics');
+        Route::get('admin/metrics/dashboard-summary', 'ReferralMetricsController@getDashboardSummary');
+
         Route::resource('companies', 'CompaniesController');
         Route::resource('banks', 'BanksController');
 
