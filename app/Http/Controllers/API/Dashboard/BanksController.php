@@ -69,6 +69,8 @@ class BanksController extends Controller
         $bank->name = $request->name;
         $bank->email_address = $request->email_address;
         $bank->unique_id = $this->generateUniqueId();
+        $bank->postal_address = $request->postal_address;
+        $bank->physical_address = $request->physical_address;
         $bank->save();
 
         return $bank;
