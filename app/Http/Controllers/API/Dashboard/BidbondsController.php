@@ -369,7 +369,7 @@ class BidbondsController extends Controller
             if($payment->get()->sum('amount') >= $bidbond->charge && $payment_info->status === 'paid') {
                 $bidbond->update([
                     'paid' => 1,
-                    'status' => 'processing'
+                    'status' => 'confirmed'
                 ]);
 
 //                $this->sendSms($bidbond);
