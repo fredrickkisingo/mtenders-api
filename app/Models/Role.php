@@ -27,6 +27,7 @@ class Role extends Model
         'bidbonds.download-preview', 'performancebonds.download-preview','banks.create', 'banks.view', 'banks.update', 'banks.destroy','banks.store',
         'insurance-companies.create', 'insurance-companies.view', 'insurance-companies.update', 'insurance-companies.destroy','insurance-companies.store',
         'signatures.index','signatures.create','signatures.view','signatures.store','signatures.update','signatures.destroy',
+        'admin_referrals.view',
     ];
 
     public function parse()

@@ -39,7 +39,7 @@ class UsersController extends Controller
         }
 
         if(auth()->user()->role->name === "Agent" || auth()->user()->role->name == "agent"){
-            //get the logged in user
+            //get the logged-in user
             $agent = Agent::where('user_id', auth()->user()->id)->first();
 
             //get all the users under him
