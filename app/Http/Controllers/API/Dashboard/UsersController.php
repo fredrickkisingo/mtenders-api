@@ -209,6 +209,7 @@ class UsersController extends Controller
                 $new_employee_referral->user_id = $user->id;
                 $new_employee_referral->employee_id = $employee->id;
                 $new_employee_referral->referral_code = $employee->referral_code;
+                $new_employee_referral->is_admin_referral= false;
                 $new_employee_referral->save();
             }
 
