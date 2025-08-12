@@ -66,7 +66,9 @@ class UsersController extends Controller
         }
 
         return [
-            'users' => User::with('role')->get(['id', 'name', 'email', 'phone_number'])
+            'users' => User::with('role')->get(['id',
+                DB::raw("TRIM(CONCAT_WS(' ', users.name, users.surname, users.last_name)) AS name"),
+                'email', 'phone_number'])
         ];
     }
 
