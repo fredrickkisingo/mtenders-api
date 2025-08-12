@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use App\Models\Role;
@@ -28,12 +29,13 @@ class UsersController extends Controller
     {
         $this->authorize('viewAny', User::class);
 
-
         //if user is of role admin return all users else if is agent return only users under him
         if(auth()->user()->role->name === "Admin" || auth()->user()->role->name === "admin"){
 
             return [
-                'users' => User::with('role')->get(['id', 'name', 'email', 'phone_number'])
+                'users' => User::with('role')->get(['id',
+                    DB::raw("TRIM(CONCAT_WS(' ', users.name, users.surname, users.last_name)) AS name")
+                    , 'email', 'phone_number'])
             ];
 
         }
