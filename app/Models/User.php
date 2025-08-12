@@ -56,7 +56,11 @@ class User extends Authenticatable
         return [
             'id' => $this->id,
             'active' => $this->active,
-            'name' => $this->name,
+            'name' => implode(' ', array_filter([
+                $this->name,
+                $this->surname,
+                $this->last_name
+            ])),
             'email' => $this->email,
             'phone_number' => $this->phone_number,
             'id_number' => $this->id_number,
