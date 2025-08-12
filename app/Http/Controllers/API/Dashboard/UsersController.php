@@ -49,7 +49,9 @@ class UsersController extends Controller
 
                     $users = [];
            foreach ($referrals as $referral) {
-            $user = User::where('id', $referral->user_id)->first(['id', 'name', 'email', 'phone_number']);
+            $user = User::where('id', $referral->user_id)->first(['id',
+                DB::raw("TRIM(CONCAT_WS(' ', users.name, users.surname, users.last_name)) AS name")
+                , 'email', 'phone_number']);
             if ($user) {
                 array_push($users, $user);
             }
