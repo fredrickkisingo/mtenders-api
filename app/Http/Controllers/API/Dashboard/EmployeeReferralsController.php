@@ -30,8 +30,8 @@ class EmployeeReferralsController extends Controller
             ], 403);
         }
 
-        // Get all referrals for this employee
-        $referrals = Referral::where('employee_id', $employee->id)->get();
+        // Get all referrals for this employee latest first
+        $referrals = Referral::where('employee_id', $employee->id)->latest->get();
 
         // Get the user details for each referral
         $referredUsers = [];
