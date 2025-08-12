@@ -50,7 +50,7 @@ class AuthController extends Controller
                 'email' => $request->email,
                 'password' => Hash::make($request->password),
                 'active' => 1,
-                'is_admin' => $is_admin
+                'is_admin' => false
             ]);
 
             //check if user has submitted a referral code if so then add an upline in the referral table
