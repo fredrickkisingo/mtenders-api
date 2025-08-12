@@ -21,10 +21,11 @@ class AdminReferralsController extends Controller
      */
     public function index(Request $request)
     {
-        // Check if user is admin
-        if (!auth()->user()->is_admin) {
+        // Check if user is admin or has permission to view admin referrals
+        $user = auth()->user();
+        if (!$user->is_admin && !$user->permissions()->contains('admin_referrals.view')) {
             return response()->json([
-                'message' => 'Unauthorized. Admin access required.'
+                'message' => 'Unauthorized. Admin access required or missing permission: admin_referrals.view'
             ], 403);
         }
 
@@ -41,7 +42,7 @@ class AdminReferralsController extends Controller
                 'referrals.created_at',
                 'referrals.user_id',
                 'referrals.employee_id',
-                'users.name as user_name',
+                DB::raw("TRIM(CONCAT_WS(' ', users.name, users.surname, users.last_name)) AS user_name"),
                 'users.email as user_email',
                 'users.phone_number as user_phone_number',
                 'employees.name as employee_name'
