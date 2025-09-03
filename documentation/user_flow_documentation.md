@@ -2,16 +2,27 @@
 
 ## Table of Contents
 1. [Introduction](#introduction)
-2. [User Registration and Authentication](#user-registration-and-authentication)
-3. [Bid Bond Application Process](#bid-bond-application-process)
-4. [Payment Process](#payment-process)
-5. [Bid Bond Delivery](#bid-bond-delivery)
-6. [User Dashboard](#user-dashboard)
-7. [Referral System](#referral-system)
+2. [Key Features Overview](#key-features-overview)
+3. [User Registration and Authentication](#user-registration-and-authentication)
+4. [Bid Bond Application Process](#bid-bond-application-process)
+5. [Payment Process](#payment-process)
+6. [Bid Bond Delivery](#bid-bond-delivery)
+7. [User Dashboard](#user-dashboard)
+8. [Referral System](#referral-system)
 
 ## Introduction
 
 This document details the complete user journey within the MTenders API system, from initial registration to receiving a bid bond. It provides a step-by-step guide to the various processes and interactions a user will experience when using the platform.
+
+## Key Features Overview
+
+For a concise summary of capabilities (QR codes, digital signatures, secure authentication, seamless bid bond generation, and client notifications), see documentation/features_overview.md. The section below highlights key points and links to detailed docs:
+
+- Secure authentication with OAuth2 (Laravel Passport), OTP verification, and password reset flows.
+- Seamless bid bond generation with dynamic pricing, templates, and PDF output.
+- Embedded digital signatures of authorized signatories on generated bonds.
+- QR code generation for instant document verification via a verification URL.
+- Client notifications at each critical lifecycle step (OTP, application received, approval, delivery).
 
 ## User Registration and Authentication
 
