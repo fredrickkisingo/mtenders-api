@@ -30,8 +30,8 @@ class EmployeeReferralsController extends Controller
             ], 403);
         }
 
-        // Get all referrals for this employee
-        $referrals = Referral::where('employee_id', $employee->id)->get();
+        // Get all referrals for this employee latest first
+        $referrals = Referral::where('employee_id', $employee->id)->latest()->get();
 
         // Get the user details for each referral
         $referredUsers = [];
@@ -40,8 +40,11 @@ class EmployeeReferralsController extends Controller
             if ($referredUser) {
                 $referredUsers[] = [
                     'id' => $referredUser->id,
-                    'name' => $referredUser->name,
-                    'email' => $referredUser->email,
+                    'name' => implode(' ', array_filter([
+                        $referredUser->name,
+                        $referredUser->surname,
+                        $referredUser->last_name
+                    ])),                    'email' => $referredUser->email,
                     'phone_number' => $referredUser->phone_number,
                     'referral_id' => $referral->id,
                     'referral_date' => $referral->created_at->format('Y-m-d H:i:s')
@@ -103,7 +106,11 @@ class EmployeeReferralsController extends Controller
                 'updated_at' => $referral->updated_at->format('Y-m-d H:i:s'),
                 'user' => [
                     'id' => $referredUser->id,
-                    'name' => $referredUser->name,
+                    'name' => implode(' ', array_filter([
+                        $referredUser->name,
+                        $referredUser->surname,
+                        $referredUser->last_name
+                    ])),
                     'email' => $referredUser->email,
                     'phone_number' => $referredUser->phone_number,
                     'id_number' => $referredUser->id_number,

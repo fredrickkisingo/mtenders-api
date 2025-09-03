@@ -9,8 +9,8 @@ use App\Http\Controllers\Controller;
 use Exception;
 use Illuminate\Http\Request;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use DB;
 use Illuminate\Support\Str;
 use Mail;
 use App\Mail\PasswordReset;
@@ -50,7 +50,7 @@ class AuthController extends Controller
                 'email' => $request->email,
                 'password' => Hash::make($request->password),
                 'active' => 1,
-                'is_admin' => $is_admin
+                'is_admin' => false
             ]);
 
             //check if user has submitted a referral code if so then add an upline in the referral table
@@ -77,6 +77,7 @@ class AuthController extends Controller
                     $new_employee_referral->user_id = $user->id;
                     $new_employee_referral->employee_id = $employee->id;
                     $new_employee_referral->referral_code = $employee->referral_code;
+                    $new_employee_referral->is_admin_referral= false;
                     $new_employee_referral->save();
                 }
 

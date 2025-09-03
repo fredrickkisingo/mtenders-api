@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use App\Models\Role;
@@ -28,18 +29,19 @@ class UsersController extends Controller
     {
         $this->authorize('viewAny', User::class);
 
-
         //if user is of role admin return all users else if is agent return only users under him
         if(auth()->user()->role->name === "Admin" || auth()->user()->role->name === "admin"){
 
             return [
-                'users' => User::with('role')->get(['id', 'name', 'email', 'phone_number'])
+                'users' => User::with('role')->get(['id',
+                    DB::raw("TRIM(CONCAT_WS(' ', users.name, users.surname, users.last_name)) AS name")
+                    , 'email', 'phone_number'])
             ];
 
         }
 
         if(auth()->user()->role->name === "Agent" || auth()->user()->role->name == "agent"){
-            //get the logged in user
+            //get the logged-in user
             $agent = Agent::where('user_id', auth()->user()->id)->first();
 
             //get all the users under him
@@ -47,7 +49,9 @@ class UsersController extends Controller
 
                     $users = [];
            foreach ($referrals as $referral) {
-            $user = User::where('id', $referral->user_id)->first(['id', 'name', 'email', 'phone_number']);
+            $user = User::where('id', $referral->user_id)->first(['id',
+                DB::raw("TRIM(CONCAT_WS(' ', users.name, users.surname, users.last_name)) AS name")
+                , 'email', 'phone_number']);
             if ($user) {
                 array_push($users, $user);
             }
@@ -64,7 +68,9 @@ class UsersController extends Controller
         }
 
         return [
-            'users' => User::with('role')->get(['id', 'name', 'email', 'phone_number'])
+            'users' => User::with('role')->get(['id',
+                DB::raw("TRIM(CONCAT_WS(' ', users.name, users.surname, users.last_name)) AS name"),
+                'email', 'phone_number'])
         ];
     }
 
@@ -209,6 +215,7 @@ class UsersController extends Controller
                 $new_employee_referral->user_id = $user->id;
                 $new_employee_referral->employee_id = $employee->id;
                 $new_employee_referral->referral_code = $employee->referral_code;
+                $new_employee_referral->is_admin_referral= false;
                 $new_employee_referral->save();
             }
 
