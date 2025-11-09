@@ -13,12 +13,20 @@ Route::group(['prefix' => 'v1', 'namespace' => 'API','as' => 'api.v1.'], functio
     Route::post('stk_callback', 'MPESAController@stkCallback');
     Route::post('iprs-check', 'MPESAController@iprschceck');
 
+
     Route::post('register', 'AuthController@register')->middleware('guest');
+
     Route::post('login', 'AuthController@login')->middleware('guest');
+
     Route::post('logout', 'AuthController@logout')->middleware('auth:api');
+
     Route::post('reset-password', 'AuthController@reset')->middleware('guest');
+
     Route::post('verify-account', 'AuthController@verify')->middleware('guest');
+    Route::post('verify-otp', 'AuthController@verifyOtp')->middleware('guest');
+    Route::post('resend-otp', 'AuthController@resendOtp')->middleware('guest');
     Route::post('recover-account', 'AuthController@recover')->middleware('guest');
+
 
     Route::get('init', 'InitController@init');
 
