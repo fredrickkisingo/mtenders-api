@@ -69,8 +69,6 @@ trait CalculatesPrice
             ->where('lower_bound', '<=', $amount)
             ->where('upper_bound', '>=', $amount)
             ->first();
-        \Log::info("pricing");
-        \Log::info($pricing);
 
         $upper_bound = null;
             if(isset($upper_bound)){

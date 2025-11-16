@@ -20,7 +20,20 @@ class User extends Authenticatable
      * @var array
      */
     protected $fillable = [
-        'name', 'email', 'password', 'phone_number', 'id_number', 'unique_id', 'phone_number_verified_at', 'active', 'role_id', 'is_admin','surname','last_name'
+        'name', 'email', 'password', 'phone_number', 'id_number', 'unique_id', 'phone_number_verified_at', 'active', 'role_id', 'is_admin', 'surname', 'last_name', 'is_approved'
+    ];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array
+     */
+    protected $casts = [
+        'is_approved' => 'boolean',
+        'active' => 'boolean',
+        'is_admin' => 'boolean',
+        'phone_number_verified_at' => 'datetime',
+
     ];
 
     /**
@@ -32,14 +45,7 @@ class User extends Authenticatable
         'password', 'remember_token',
     ];
 
-    /**
-     * The attributes that should be cast to native types.
-     *
-     * @var array
-     */
-    protected $casts = [
-        'phone_number_verified_at' => 'datetime',
-    ];
+
 
     public function role()
     {

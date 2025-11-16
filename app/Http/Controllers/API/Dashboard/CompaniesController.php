@@ -61,7 +61,7 @@ class CompaniesController extends Controller
             'phone_number' => 'required',
             'postal_address' => 'required',
             'physical_address' => 'required',
-            'crp' => 'required|unique:companies',
+            'crp' => 'required',
         ]);
 
         $data = $request->all();

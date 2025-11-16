@@ -84,11 +84,23 @@ class UserPolicy
      * Determine whether the user can permanently delete the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\User  $model
+     * @param  \App\Models\User  $model
      * @return mixed
      */
     public function forceDelete(User $user, Profile $model)
     {
         //
+    }
+
+    /**
+     * Determine whether the user can approve other users.
+     *
+     * @param  \App\Models\User  $user
+     * @return bool
+     */
+    public function approve(User $user)
+    {
+        // Only admins or users with users.approve permission can approve users
+        return $user->is_admin || $user->permissions()->contains('users.approve');
     }
 }

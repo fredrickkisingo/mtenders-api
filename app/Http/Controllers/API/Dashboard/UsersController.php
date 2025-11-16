@@ -16,6 +16,8 @@ use Illuminate\Support\Str;
 use App\Models\Role;
 use Illuminate\Support\Facades\Validator;
 use App\Notifications\SendPassword;
+use App\Notifications\NewUserForApproval;
+use Illuminate\Support\Facades\Notification;
 use App\Referral;
 
 class UsersController extends Controller
@@ -114,18 +116,15 @@ class UsersController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return Response
      */
+    /**
+     * Store a newly created user in storage and mark as pending approval.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
     public function store(Request $request)
     {
         $this->authorize('create', User::class);
-
-
-        // $request->validate([
-        //     'name' => 'required',
-        //     'id_number' => 'required',
-        //     'phone_number' => 'required',
-        //     'role_id' => 'required',
-        //     'email' => 'required|string|email|max:191|unique:users'
-        // ]);
 
         $validator = Validator::make($request->all(), [
             'name' => 'required',
@@ -136,37 +135,40 @@ class UsersController extends Controller
             'referral_code' => 'sometimes|string'
         ]);
 
-        //if validation fails return error message
         if($validator->fails()){
-
             return response()->json([
                 'message' => 'The given data was invalid.',
                 'errors' => $validator->errors()
-            ]);
+            ], 422);
         }
 
-
+        // Create the user with default inactive status
         $data = $request->all();
-        $rand_string= Str::random(10);
+        $rand_string = Str::random(10);
         $data['password'] = Hash::make($rand_string);
-
+        $data['is_approved'] = false; // Mark as pending approval
+        $data['active'] = false; // Keep inactive until approved
 
         $user = User::create($data);
 
-        //send the user an email containing the temporary password
-        // Send email with temporary password
-
-        //decrypt the password
-
-
+        // Send email with temporary password (only sent when approved)
         $details = [
             'user_name' => $user->name,
-            'email'=>$user->email,
-            'password'=>$rand_string,
-            'role_name'=>$request->role_name
+            'email' => $user->email,
+            'password' => $rand_string,
+            'role_name' => $request->role_name
         ];
 
-        $user->notify(new SendPassword($details, $user->email));
+        // Notify admins + users with roles of approvers about the new user needing approval
+
+        $admins = User::where('is_admin', true)->get();
+
+        $approvers = User::whereHas('role',function($query){
+            $query->where('name','approver');
+        })->with('role')->get();
+    $recipients = $admins->merge($approvers)->unique('id');
+
+    Notification::send($recipients, new NewUserForApproval($user));
 
         //check if the logged-in user is an agent in order to create the user as a referral under him
         if((auth()->user()->role->name === "Agent") || (auth()->user()->role->name === "agent")){
@@ -334,10 +336,105 @@ class UsersController extends Controller
     }
 
     /**
+     * Get all users pending approval.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function pendingApproval(): JsonResponse
+    {
+        $this->authorize('viewAny', User::class);
+
+        $users = User::where('is_approved', 0)
+            ->get(['id', 'name', 'email', 'phone_number', 'role_id', 'created_at']);
+
+        return response()->json(['users' => $users]);
+    }
+
+public function pendingApprovalShow($user)
+{
+        $this->authorize('viewAny', User::class);
+
+            $user = User::where('users.id',$user)->where('is_approved', 0)
+                ->leftJoin('roles', 'roles.id', '=', 'users.role_id')
+                ->addSelect([
+                    'users.id as id',
+                    'users.name as name',
+                    'users.email as email',
+                     'users.id_number as id_number',
+                    'users.phone_number as phone_number',
+                    'roles.name as role',
+                    'users.created_at as created_at',
+                ])->get();
+                return response()->json(['user'=>$user]);
+    }
+
+    /**
+     * Approve a pending user.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function approve($id)
+    {
+        $this->authorize('approve', User::class);
+
+        $user = User::findOrFail($id);
+
+        if ($user->is_approved) {
+            return response()->json(['message' => 'User is already approved'], 400);
+        }
+
+        $user->update([
+            'is_approved' => true,
+            'active' => true
+        ]);
+
+        // Send welcome email with credentials
+        $rand_string = Str::random(10);
+        $user->password = Hash::make($rand_string);
+        $user->save();
+
+        $details = [
+            'user_name' => $user->name,
+            'email' => $user->email,
+            'password' => $rand_string,
+            'role_name' => $user->role->name ?? 'User'
+        ];
+
+        $user->notify(new SendPassword($details, $user->email));
+
+        return response()->json(['message' => 'User approved successfully']);
+    }
+
+    /**
+     * Reject a pending user.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function reject($id)
+    {
+        $this->authorize('approve', User::class);
+
+        $user = User::findOrFail($id);
+
+        if ($user->is_approved) {
+            return response()->json(['message' => 'User is already approved'], 400);
+        }
+
+        // You might want to notify the user their account was rejected
+        // $user->notify(new AccountRejected());
+
+        $user->delete();
+
+        return response()->json(['message' => 'User rejected successfully']);
+    }
+
+    /**
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function destroy($id)
     {

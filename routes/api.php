@@ -67,8 +67,14 @@ Route::group(['prefix' => 'v1', 'namespace' => 'API','as' => 'api.v1.'], functio
         Route::resource('performancebond-pricing', 'PerformancebondPricingController');
 
         Route::resource('roles', 'RolesController');
+        Route::get('/users/pending-approval', 'UsersController@pendingApproval');
+        Route::get('/users/pending-approval/{id}', 'UsersController@pendingApprovalShow');
 
         Route::resource('users', 'UsersController');
+
+        // User approval routes
+        Route::post('users/{id}/approve', 'UsersController@approve');
+        Route::post('users/{id}/reject', 'UsersController@reject');
 
         // Employee referrals routes
         Route::get('employee-referrals', 'EmployeeReferralsController@index');

@@ -13,7 +13,7 @@
 
 ## Introduction
 
-MTenders API is a Laravel-based backend system that facilitates the application, processing, and delivery of bid bonds. The system allows users to register, apply for bid bonds, make payments, and receive the final bid bond documents via email. It also includes features for referral tracking, user management, and administrative oversight.
+MTenders API is a Laravel-based backend system that facilitates the application, processing, and delivery of bid bonds and performance bonds. The system allows users to register, apply for bid/performance bonds, make payments, and receive the final bid bond documents via email.It also includes features for referral tracking, user management, and administrative oversight.
 
 ### Key Features
 - User registration and authentication
@@ -47,6 +47,8 @@ mtendersapi/
 │   │   │   │   ├── AuthController.php
 │   │   │   │   ├── Dashboard/
 │   │   │   │   │   ├── BidbondsController.php
+│   │   │   │   │   ├── AdminReferralsController.php
+│   │   │   │   │   ├── PerformancebondsController.php
 │   │   │   │   │   ├── ReferralController.php
 │   │   │   │   │   └── ...
 │   ├── Models/
@@ -76,7 +78,7 @@ The system uses Laravel Passport for API authentication, implementing OAuth 2.0 
 ### Authentication Flow
 1. User registers or logs in through the API
 2. System validates credentials and issues an access token
-3. Subsequent requests include the token in the Authorization header
+3. Further requests include the token in the Authorization header
 4. Protected routes verify the token before processing requests
 
 ### User Roles and Permissions
@@ -108,7 +110,8 @@ The API is versioned with a prefix of `/api/v1` and organized into logical group
 ### Bid Bond Endpoints
 - `GET /api/v1/dashboard/bidbonds`: List all bid bonds (filtered by user for non-admins)
 - `POST /api/v1/dashboard/bidbonds`: Create a new bid bond application
-- `GET /api/v1/dashboard/bidbonds/{id}`: Get details of a specific bid bond
+- `GET /api/v1/dashboard/bidbonds/{id}`: Get details of a specific bid bond+
+- 
 - `GET /api/v1/dashboard/bidbonds/{id}/view`: View a bid bond
 - `GET /api/v1/dashboard/bidbonds/{id}/document`: Get bid bond document
 - `POST /api/v1/dashboard/bidbonds/{id}/document`: Upload bid bond document

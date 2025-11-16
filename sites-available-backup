@@ -1,0 +1,56 @@
+server {
+    server_name mtenders.credifast.co.ke;
+        client_max_body_size 100M;
+
+    # Vue frontend
+    root /var/www/html/mtendersweb/dist;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # Laravel API - Critical Fix Here
+    location /backend {
+        alias /var/www/mtendersapi/public;
+        try_files $uri $uri/ @laravel;
+
+        location ~ \.php$ {
+            include snippets/fastcgi-php.conf;
+            fastcgi_pass unix:/run/php/php7.4-fpm.sock;
+            fastcgi_param SCRIPT_FILENAME $request_filename;
+            include fastcgi_params;
+        }
+    }
+
+    location @laravel {
+        rewrite /backend/(.*)$ /backend/index.php?$query_string last;
+    }
+
+    # Security
+    location ~ /\.ht {
+        deny all;
+    }
+    location ~* \.(env|git|log|htaccess) {
+        deny all;
+    }
+
+    listen 443 ssl; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/mtenders.credifast.co.ke/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/mtenders.credifast.co.ke/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+
+}
+server {
+    if ($host = mtenders.credifast.co.ke) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+
+    listen 80;
+    server_name mtenders.credifast.co.ke;
+    return 404; # managed by Certbot
+
+
+}
